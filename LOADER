@@ -1,0 +1,215 @@
+-- [[ NamelessWare | Loader with Loading Screen ]]  
+-- Usage: loadstring(game:HttpGet("https://raw.githubusercontent.com/soontop1/tkt-billah/refs/heads/main/LOADER"))()  
+  
+local SCRIPT_URL = "https://raw.githubusercontent.com/soontop1/tkt-billah/refs/heads/main/SCRIPT"  
+  
+local cloneref      = cloneref or function(o) return o end  
+local _rawLoadstring = loadstring or function() return nil end  
+local pcall         = pcall  
+local type          = type  
+local tostring      = tostring  
+local _Instance     = Instance.new  
+local _V2New        = Vector2.new  
+local _C3fromRGB    = Color3.fromRGB  
+local _UDim2New     = UDim2.new  
+local _mathFloor    = math.floor  
+  
+local function getSafeGuiParent(gui)  
+    local parent  
+    if gethui then  
+        parent = gethui()  
+    elseif syn and syn.protect_gui then  
+        if gui then syn.protect_gui(gui) end  
+        parent = cloneref(game:GetService("CoreGui"))  
+    elseif getgui then  
+        parent = getgui()  
+    else  
+        parent = cloneref(game:GetService("CoreGui"))  
+    end  
+    if gui and parent then gui.Parent = parent end  
+    return parent  
+end  
+  
+local ACCENT     = _C3fromRGB(165, 95, 255)  
+local BG_DARKER  = _C3fromRGB(8, 9, 12)  
+local TEXT_WHITE = _C3fromRGB(255, 255, 255)  
+local TEXT_GRAY  = _C3fromRGB(140, 140, 160)  
+  
+local LoadingGui = _Instance("ScreenGui")  
+LoadingGui.Name = "NamelessWare_Loader"  
+LoadingGui.ResetOnSpawn = false  
+LoadingGui.IgnoreGuiInset = true  
+LoadingGui.DisplayOrder = 999999  
+getSafeGuiParent(LoadingGui)  
+  
+local bg = _Instance("Frame", LoadingGui)  
+bg.Size = _UDim2New(1, 0, 1, 0)  
+bg.BackgroundColor3 = BG_DARKER  
+bg.BorderSizePixel = 0  
+  
+local bgGrad = _Instance("UIGradient", bg)  
+bgGrad.Rotation = 135  
+bgGrad.Color = ColorSequence.new({  
+    ColorSequenceKeypoint.new(0, _C3fromRGB(20, 12, 40)),  
+    ColorSequenceKeypoint.new(0.5, _C3fromRGB(8, 9, 12)),  
+    ColorSequenceKeypoint.new(1, _C3fromRGB(18, 10, 36)),  
+})  
+  
+local container = _Instance("Frame", bg)  
+container.Size = _UDim2New(0, 380, 0, 260)  
+container.AnchorPoint = _V2New(0.5, 0.5)  
+container.Position = _UDim2New(0.5, 0, 0.5, 0)  
+container.BackgroundTransparency = 1  
+  
+local title = _Instance("TextLabel", container)  
+title.Size = _UDim2New(1, 0, 0, 60)  
+title.BackgroundTransparency = 1  
+title.Font = Enum.Font.GothamBlack  
+title.TextSize = 42  
+title.RichText = true  
+title.Text = 'NAMELESS <font color="#A55FFF">WARE</font>'  
+title.TextColor3 = TEXT_WHITE  
+title.TextStrokeColor3 = ACCENT  
+title.TextStrokeTransparency = 0.4  
+  
+local subtitle = _Instance("TextLabel", container)  
+subtitle.Size = _UDim2New(1, 0, 0, 20)  
+subtitle.Position = _UDim2New(0, 0, 0, 62)  
+subtitle.BackgroundTransparency = 1  
+subtitle.Font = Enum.Font.GothamMedium  
+subtitle.TextSize = 13  
+subtitle.Text = "by Zen  •  loading..."  
+subtitle.TextColor3 = TEXT_GRAY  
+  
+local barBg = _Instance("Frame", container)  
+barBg.Size = _UDim2New(1, 0, 0, 6)  
+barBg.Position = _UDim2New(0, 0, 0, 120)  
+barBg.BackgroundColor3 = _C3fromRGB(28, 28, 40)  
+barBg.BorderSizePixel = 0  
+_Instance("UICorner", barBg).CornerRadius = UDim.new(1, 0)  
+  
+local barFill = _Instance("Frame", barBg)  
+barFill.Size = _UDim2New(0, 0, 1, 0)  
+barFill.BackgroundColor3 = ACCENT  
+barFill.BorderSizePixel = 0  
+_Instance("UICorner", barFill).CornerRadius = UDim.new(1, 0)  
+  
+local barGrad = _Instance("UIGradient", barFill)  
+barGrad.Color = ColorSequence.new({  
+    ColorSequenceKeypoint.new(0, _C3fromRGB(195, 135, 255)),  
+    ColorSequenceKeypoint.new(1, ACCENT),  
+})  
+  
+local statusText = _Instance("TextLabel", container)  
+statusText.Size = _UDim2New(1, 0, 0, 18)  
+statusText.Position = _UDim2New(0, 0, 0, 140)  
+statusText.BackgroundTransparency = 1  
+statusText.Font = Enum.Font.GothamMedium  
+statusText.TextSize = 11  
+statusText.Text = "Initialisation..."  
+statusText.TextColor3 = TEXT_GRAY  
+statusText.TextXAlignment = Enum.TextXAlignment.Left  
+  
+local percentText = _Instance("TextLabel", container)  
+percentText.Size = _UDim2New(0, 60, 0, 18)  
+percentText.Position = _UDim2New(1, -60, 0, 140)  
+percentText.BackgroundTransparency = 1  
+percentText.Font = Enum.Font.GothamBold  
+percentText.TextSize = 11  
+percentText.Text = "0%"  
+percentText.TextColor3 = ACCENT  
+percentText.TextXAlignment = Enum.TextXAlignment.Right  
+  
+local spinner = _Instance("ImageLabel", container)  
+spinner.Size = _UDim2New(0, 22, 0, 22)  
+spinner.AnchorPoint = _V2New(0.5, 0.5)  
+spinner.Position = _UDim2New(0.5, 0, 1, -50)  
+spinner.BackgroundTransparency = 1  
+spinner.Image = "rbxassetid://4965945816"  
+spinner.ImageColor3 = ACCENT  
+spinner.ImageTransparency = 0.15  
+  
+local progress, targetProgress = 0, 0  
+local renderConn = game:GetService("RunService").RenderStepped:Connect(function(dt)  
+    if progress < targetProgress then  
+        progress = progress + (targetProgress - progress) * math.min(dt * 8, 1)  
+        if math.abs(targetProgress - progress) < 0.005 then progress = targetProgress end  
+    end  
+    barFill.Size = _UDim2New(progress / 100, 0, 1, 0)  
+    percentText.Text = _mathFloor(progress) .. "%"  
+    spinner.Rotation = (spinner.Rotation + dt * 360) % 360  
+end)  
+  
+local function setProgress(p) targetProgress = p end  
+local function setStatus(t) statusText.Text = t end  
+  
+setProgress(10); setStatus("Connexion au serveur..."); task.wait(0.25)  
+setProgress(25); setStatus("Téléchargement du script..."); task.wait(0.2)  
+  
+local ok, code = pcall(function()  
+    return game:HttpGet(SCRIPT_URL, true)  
+end)  
+  
+if not ok or type(code) ~= "string" or #code < 100 then  
+    setStatus("❌ Erreur de téléchargement")  
+    task.wait(2)  
+    renderConn:Disconnect()  
+    LoadingGui:Destroy()  
+    warn("[NamelessWare] Fetch failed: " .. tostring(code))  
+    return  
+end  
+  
+setProgress(55); setStatus("Vérification du code..."); task.wait(0.2)  
+  
+local fn, compileErr = _rawLoadstring(code)  
+if not fn then  
+    setStatus("❌ Erreur de compilation")  
+    task.wait(2)  
+    renderConn:Disconnect()  
+    LoadingGui:Destroy()  
+    warn("[NamelessWare] Compile failed: " .. tostring(compileErr))  
+    return  
+end  
+  
+setProgress(80); setStatus("Initialisation des modules..."); task.wait(0.3)  
+  
+local execOk, execErr = pcall(fn)  
+if not execOk then  
+    setStatus("❌ Erreur d'exécution")  
+    task.wait(2)  
+    renderConn:Disconnect()  
+    LoadingGui:Destroy()  
+    warn("[NamelessWare] Exec failed: " .. tostring(execErr))  
+    return  
+end  
+  
+setProgress(100); setStatus("✅ Chargé avec succès !"); task.wait(0.5)  
+  
+local fadeOut = 0  
+local fadeConn  
+fadeConn = game:GetService("RunService").RenderStepped:Connect(function(dt)  
+    fadeOut = fadeOut + dt * 3  
+    if fadeOut >= 1 then  
+        fadeOut = 1  
+        LoadingGui:Destroy()  
+        renderConn:Disconnect()  
+        fadeConn:Disconnect()  
+        return  
+    end  
+    bg.BackgroundTransparency = fadeOut  
+    for _, d in ipairs(container:GetDescendants()) do  
+        if d:IsA("TextLabel") or d:IsA("ImageLabel") then  
+            d.TextTransparency = fadeOut  
+            d.ImageTransparency = fadeOut * 0.85  
+        elseif d:IsA("Frame") and d.BackgroundTransparency < 1 then  
+            d.BackgroundTransparency = math.min(1, d.BackgroundTransparency + fadeOut * 0.5)  
+        end  
+    end  
+end)  
+  
+task.delay(10, function()  
+    if LoadingGui and LoadingGui.Parent then  
+        LoadingGui:Destroy()  
+        if renderConn then renderConn:Disconnect() end  
+    end  
+end)  
