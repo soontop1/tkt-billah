@@ -1,1 +1,3390 @@
-
+-- [[ NamelessWare | dev by Zen | FIXED VERSION ]]  
+  
+-- ============================================================  
+-- SAFEGUARDS  
+-- ============================================================  
+local cloneref      = cloneref or function(obj) return obj end  
+local clonefunction = clonefunction or function(fn) return fn end  
+local newcclosure   = newcclosure or function(fn) return fn end  
+local getgenv       = getgenv or function() return _G end  
+local _rawLoadstring = clonefunction(loadstring or function() return nil end)  
+  
+local pcall         = pcall  
+local type          = type  
+local typeof        = typeof  
+local tostring      = tostring  
+local tonumber      = tonumber  
+local ipairs        = ipairs  
+local pairs         = pairs  
+local unpack        = unpack or table.unpack  
+local select        = select  
+local rawget        = rawget  
+local rawset        = rawset  
+local setmetatable  = setmetatable  
+local getmetatable  = getmetatable  
+  
+local _math        = math  
+local _mathClamp   = math.clamp or function(v, mn, mx)  
+    if v < mn then return mn end  
+    if v > mx then return mx end  
+    return v  
+end  
+local _mathFloor   = math.floor  
+local _mathMax     = math.max  
+local _mathMin     = math.min  
+local _mathAbs     = math.abs  
+local _mathCos     = math.cos  
+local _mathSin     = math.sin  
+local _mathPi      = math.pi  
+local _mathHuge    = math.huge  
+local _mathRandom  = math.random  
+local _mathSqrt    = math.sqrt  
+local _osClock     = os.clock  
+local _stringFind  = string.find  
+local _stringLower = string.lower  
+local _stringFormat = string.format  
+local _stringSub   = string.sub  
+local _stringMatch = string.match  
+local _tableClear  = table.clear or function(t)  
+    for k in pairs(t) do t[k] = nil end  
+end  
+local _tableInsert = table.insert  
+local _tableFind   = table.find or function(t, v)  
+    for i, val in ipairs(t) do if val == v then return i end end  
+    return nil  
+end  
+local _tableSort   = table.sort  
+local _tonumber    = tonumber  
+local _tostring    = tostring  
+local _type        = type  
+local _typeof      = typeof  
+local _pcall       = pcall  
+local _ipairs      = ipairs  
+local _pairs       = pairs  
+local _tick        = tick  
+local _unpack      = unpack  
+local _select      = select  
+local _rawget      = rawget  
+local _rawset      = rawset  
+local _setmetatable = setmetatable  
+local _V3New       = Vector3.new  
+local _V3zero      = Vector3.zero  
+local _V2New       = Vector2.new  
+local _CFrameNew   = CFrame.new  
+local _CFrameLookAt = CFrame.lookAt  
+local _C3fromRGB   = Color3.fromRGB  
+local _C3fromHSV   = Color3.fromHSV  
+local _UDim2New    = UDim2.new  
+local _Instance    = Instance.new  
+  
+-- ============================================================  
+-- LIBRARY LOAD (sécurisé)  
+-- ============================================================  
+local Library  
+pcall(function()  
+    if isfile and readfile then  
+        local paths = { "NamelessLib/src/son.lua", "src/son.lua", "son.lua" }  
+        for _, p in ipairs(paths) do  
+            if isfile(p) then  
+                local fn = _rawLoadstring(readfile(p))  
+                if fn then Library = fn() break end  
+            end  
+        end  
+    end  
+end)  
+  
+if not Library then  
+    local ok, res = pcall(function()  
+        return _rawLoadstring(game:HttpGet("https://pastebin.com/raw/S6BdFb4n"))()  
+    end)  
+    if ok and res then  
+        Library = res  
+    else  
+        warn("[NamelessWare] Impossible de charger la Library UI. Abandon.")  
+        return  
+    end  
+end  
+  
+if not isfolder("NamelessConfigs") then makefolder("NamelessConfigs") end  
+if not isfolder("NamelessConfigs/Fonts") then makefolder("NamelessConfigs/Fonts") end  
+  
+-- ============================================================  
+-- WINDOW  
+-- ============================================================  
+local Window = Library:CreateWindow({  
+    Title = 'NAMELESS <font color="#A55FFF">WARE</font>',  
+    SubTitle = "Macro - default hotkeys",  
+    Accent = _C3fromRGB(165, 95, 255),  
+    LogoUrl = "https://raw.githubusercontent.com/ApparentlyZen/image-namelessWare/main/165abdd521328d77324b02ce8a77e090_1780162334922.webp"  
+})  
+  
+Window:AddCategory("Main")  
+local Tabs = {  
+    Macro       = Window:CreateTab({ Name = "Macro", Icon = "rbxassetid://119681778821452", Subtitle = "Macro - Speed & Key Repeat Tweaks" }),  
+    SilentAim   = Window:CreateTab({ Name = "Silent Aim", Icon = "rbxassetid://10734975692", Subtitle = "Silent Aim - Targets & Accuracy" }),  
+    SABlacklist = Window:CreateTab({ Name = "SA Blacklist", Icon = "rbxassetid://10723415903", Subtitle = "SA Blacklist - Filters & Ignore List" }),  
+    Glitch      = Window:CreateTab({ Name = "Glitch", Icon = "rbxassetid://84630028414530", Subtitle = "Glitch - Physics & Ability Boosts" }),  
+}  
+  
+Window:AddCategory("Player")  
+Tabs.Movement   = Window:CreateTab({ Name = "Movement", Icon = "rbxassetid://103201682357056", Subtitle = "Player - Speed, Jump & Flight" })  
+Tabs.Visuals    = Window:CreateTab({ Name = "Visuals", Icon = "rbxassetid://10723346959", Subtitle = "Visuals - ESP & Appearance" })  
+  
+Window:AddCategory("More")  
+Tabs.Misc       = Window:CreateTab({ Name = "Misc", Icon = "rbxassetid://136365218255099", Subtitle = "More - Tools, Performance & Utilities" })  
+Tabs.Settings   = Window:CreateTab({ Name = "Settings", Icon = "rbxassetid://10734950309", Subtitle = "Settings - Profiles, Themes & Menu Controls" })  
+  
+-- ============================================================  
+-- SERVICES  
+-- ============================================================  
+local Players = cloneref(game:GetService("Players"))  
+local lp = Players.LocalPlayer  
+local RunService = cloneref(game:GetService("RunService"))  
+local UserInputService = cloneref(game:GetService("UserInputService"))  
+local camera = workspace.CurrentCamera  
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()  
+    camera = workspace.CurrentCamera or camera  
+end)  
+local RS = cloneref(game:GetService("ReplicatedStorage"))  
+local ReplicatedStorage = RS  
+local Lighting = cloneref(game:GetService("Lighting"))  
+local Debris = cloneref(game:GetService("Debris"))  
+  
+-- ============================================================  
+-- UNLOAD SYSTEM  
+-- ============================================================  
+local _unloadConnections = {}  
+local function registerConnection(conn)  
+    _tableInsert(_unloadConnections, conn)  
+    return conn  
+end  
+  
+if _G.NamelessUnloadPrevious then  
+    pcall(function() _G.NamelessUnloadPrevious() end)  
+end  
+  
+-- ============================================================  
+-- ANTI-SHIFTLOCK PERMANENT  
+-- ============================================================  
+pcall(function()  
+    local RS2 = cloneref(game:GetService("ReplicatedStorage"))  
+    local CM = require(RS2:WaitForChild("CameraModule", 10))  
+    RunService.RenderStepped:Connect(function()  
+        if CM and CM.activeCameraController and CM.activeCameraController.GetIsMouseLocked then  
+            if CM.activeCameraController:GetIsMouseLocked() then  
+                CM.activeCameraController:SetIsMouseLocked(false)  
+            end  
+        end  
+        if UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter then  
+            UserInputService.MouseBehavior = Enum.MouseBehavior.Default  
+        end  
+    end)  
+end)  
+  
+-- ============================================================  
+-- MODULES (forward declarations)  
+-- ============================================================  
+local SilentAimModule  
+local ESPModule  
+local StretchedModule  
+local InvisibleControlRoomModule  
+local DracoCleanerModule  
+  
+-- ============================================================  
+-- SAFE GUI PARENT  
+-- ============================================================  
+local function getSafeGuiParent(gui)  
+    local parent = nil  
+    if gethui then  
+        parent = gethui()  
+    elseif syn and syn.protect_gui then  
+        if gui then syn.protect_gui(gui) end  
+        parent = cloneref(game:GetService("CoreGui"))  
+    elseif getgui then  
+        parent = getgui()  
+    else  
+        parent = lp:FindFirstChild("PlayerGui") or cloneref(game:GetService("CoreGui"))  
+    end  
+    if gui and parent then  
+        gui.Parent = parent  
+    end  
+    return parent  
+end  
+  
+-- ============================================================  
+-- HIDE / SHOW SYSTEM  
+-- ============================================================  
+local _isScriptHidden = false  
+  
+local function setNamelessHidden(shouldHide)  
+    _isScriptHidden = shouldHide  
+  
+    if Window then  
+        if Window.ScreenGui then Window.ScreenGui.Enabled = not shouldHide end  
+        if shouldHide then  
+            if Window.SetVisible then pcall(Window.SetVisible, false) end  
+        else  
+            if Window.SetVisible then pcall(Window.SetVisible, true) end  
+        end  
+    end  
+  
+    if SilentAimModule and SilentAimModule.ScreenGui then  
+        SilentAimModule.ScreenGui.Enabled = not shouldHide  
+    end  
+  
+    local containers = {}  
+    if gethui then pcall(function() _tableInsert(containers, gethui()) end) end  
+    pcall(function() _tableInsert(containers, cloneref(game:GetService("CoreGui"))) end)  
+    pcall(function()  
+        local pgui = lp:FindFirstChild("PlayerGui")  
+        if pgui then _tableInsert(containers, pgui) end  
+    end)  
+  
+    local targetNames = {  
+        ["NamelessWare_UI"] = true,  
+        ["NamelessWare_TGSoru_UI"] = true,  
+        ["NamelessWare_TGMacro_UI"] = true,  
+        ["FOV_System_Linoria"] = true,  
+        ["SuperJumpBtn"] = true,  
+        ["ESPMiniToggle"] = true,  
+        ["StretchedMiniToggle"] = true,  
+        ["MiniToggle"] = true,  
+    }  
+  
+    for _, container in ipairs(containers) do  
+        if container then  
+            for _, child in pairs(container:GetChildren()) do  
+                if child:IsA("ScreenGui") then  
+                    local name = child.Name  
+                    if targetNames[name] or name:find("Nameless") or name:find("TGSoru") or name:find("TGMacro") or name:find("AHK") or name:find("MiniToggle") then  
+                        child.Enabled = not shouldHide  
+                    end  
+                end  
+            end  
+        end  
+    end  
+  
+    if shouldHide and ESPModule and ESPModule.HideDrawings then  
+        pcall(function() ESPModule:HideDrawings() end)  
+    end  
+  
+    if not shouldHide and Library and Library.Notify then  
+        pcall(function()  
+            Library:Notify({ Title = "NamelessWare", Content = "UI & features restored!", Duration = 3 })  
+        end)  
+    end  
+end  
+  
+local function handleChatCommand(message)  
+    if type(message) ~= "string" then return end  
+    local clean = string.lower(string.match(message, "^%s*(.-)%s*$") or "")  
+    if clean == "/hide" then  
+        setNamelessHidden(true)  
+    elseif clean == "/show" then  
+        setNamelessHidden(false)  
+    end  
+end  
+  
+pcall(function()  
+    lp.Chatted:Connect(handleChatCommand)  
+end)  
+  
+pcall(function()  
+    local TextChatService = cloneref(game:GetService("TextChatService"))  
+    if TextChatService then  
+        local tCommands = TextChatService:FindFirstChild("TextChatCommands")  
+        if tCommands then  
+            local cmdHide = _Instance("TextChatCommand")  
+            cmdHide.Name = "NamelessHideCmd"  
+            cmdHide.PrimaryAlias = "/hide"  
+            cmdHide.Parent = tCommands  
+            cmdHide.Triggered:Connect(function() setNamelessHidden(true) end)  
+  
+            local cmdShow = _Instance("TextChatCommand")  
+            cmdShow.Name = "NamelessShowCmd"  
+            cmdShow.PrimaryAlias = "/show"  
+            cmdShow.Parent = tCommands  
+            cmdShow.Triggered:Connect(function() setNamelessHidden(false) end)  
+        end  
+  
+        if TextChatService.MessageReceived then  
+            TextChatService.MessageReceived:Connect(function(msg)  
+                if msg and msg.TextSource and msg.TextSource.UserId == lp.UserId then  
+                    handleChatCommand(msg.Text)  
+                end  
+            end)  
+        end  
+        if TextChatService.SendingMessage then  
+            TextChatService.SendingMessage:Connect(function(msg)  
+                if msg then handleChatCommand(msg.Text) end  
+            end)  
+        end  
+    end  
+end)  
+  
+-- ============================================================  
+-- GLOBALS  
+-- ============================================================  
+local function syncNamelessGlobals()  
+    local _genv = (getgenv and getgenv()) or _G  
+    _G.NamelessLoaded = true  
+    _G.NamelessWareRunning = true  
+    _genv.NamelessLoaded = true  
+    _genv.NamelessWareRunning = true  
+    if _genv._G and type(_genv._G) == "table" then  
+        _genv._G.NamelessLoaded = true  
+        _genv._G.NamelessWareRunning = true  
+    end  
+    if shared and type(shared) == "table" then  
+        shared.NamelessLoaded = true  
+        shared.NamelessWareRunning = true  
+    end  
+end  
+  
+-- ============================================================  
+-- AHK LOADERS  
+-- ============================================================  
+local ahk_soru_loaded = false  
+local function UnloadAHKsoru()  
+    ahk_soru_loaded = false  
+    _G.NamelessAHKRunning = nil  
+    local _genv = (getgenv and getgenv()) or _G  
+    _genv.NamelessAHKRunning = nil  
+    if _genv._G and type(_genv._G) == "table" then  
+        _genv._G.NamelessAHKRunning = nil  
+    end  
+    pcall(function()  
+        local containers = {lp:FindFirstChild("PlayerGui"), cloneref(game:GetService("CoreGui"))}  
+        if gethui then _tableInsert(containers, gethui()) end  
+        for _, parent in ipairs(containers) do  
+            if parent then  
+                for _, child in pairs(parent:GetChildren()) do  
+                    local name = child.Name  
+                    if name == "NamelessWare_TGSoru_UI" or name:find("TGSoru") or name:find("AHK_Soru") or name:find("namelessWare_AHK_Soru") then  
+                        child:Destroy()  
+                    end  
+                end  
+            end  
+        end  
+    end)  
+    if Library and Library.Notify then  
+        Library:Notify({ Title = "AHK Soru", Content = "Script disabled & Menu removed!", Duration = 3 })  
+    end  
+end  
+  
+local function LoadAHKsoru()  
+    syncNamelessGlobals()  
+    _G.NamelessAHKRunning = nil  
+    local _genv = (getgenv and getgenv()) or _G  
+    _genv.NamelessAHKRunning = nil  
+    if _genv._G and type(_genv._G) == "table" then  
+        _genv._G.NamelessAHKRunning = nil  
+    end  
+    ahk_soru_loaded = false  
+    task.spawn(function()  
+        local success, err = pcall(function()  
+            local code = game:HttpGet("http://195.95.144.231:25571/zzzzzzzzzz.lua")  
+            local fn, compileErr = _rawLoadstring(code)  
+            if not fn then error(compileErr or "loadstring failed") end  
+            fn()  
+        end)  
+        if success then  
+            ahk_soru_loaded = true  
+            if Library and Library.Notify then  
+                Library:Notify({ Title = "AHK Soru", Content = "Script loaded!", Duration = 3 })  
+            end  
+        else  
+            ahk_soru_loaded = false  
+            warn("[Nameless Soru Error]:", err)  
+            if Library and Library.Notify then  
+                Library:Notify({ Title = "AHK Soru", Content = tostring(err), Duration = 6 })  
+            end  
+        end  
+    end)  
+end  
+  
+local ahk_combo_script_loaded = false  
+local function UnloadAHKComboScript()  
+    ahk_combo_script_loaded = false  
+    _G.NamelessComboRunning = nil  
+    local _genv = (getgenv and getgenv()) or _G  
+    _genv.NamelessComboRunning = nil  
+    if _genv._G and type(_genv._G) == "table" then  
+        _genv._G.NamelessComboRunning = nil  
+    end  
+    pcall(function()  
+        local containers = {lp:FindFirstChild("PlayerGui"), cloneref(game:GetService("CoreGui"))}  
+        if gethui then _tableInsert(containers, gethui()) end  
+        for _, parent in ipairs(containers) do  
+            if parent then  
+                for _, child in pairs(parent:GetChildren()) do  
+                    local name = child.Name  
+                    if name == "NamelessWare_TGMacro_UI" or name:find("TGMacro") or name:find("AHK_Combo") or name:find("namelessWare_AHK_Combo") then  
+                        child:Destroy()  
+                    end  
+                end  
+            end  
+        end  
+    end)  
+    if Library and Library.Notify then  
+        Library:Notify({ Title = "AHK Combo", Content = "Script disabled & Menu removed!", Duration = 3 })  
+    end  
+end  
+  
+local function LoadAHKComboScript()  
+    syncNamelessGlobals()  
+    _G.NamelessComboRunning = nil  
+    local _genv = (getgenv and getgenv()) or _G  
+    _genv.NamelessComboRunning = nil  
+    if _genv._G and type(_genv._G) == "table" then  
+        _genv._G.NamelessComboRunning = nil  
+    end  
+    ahk_combo_script_loaded = false  
+    task.spawn(function()  
+        local success, err = pcall(function()  
+            local code = game:HttpGet("http://195.95.144.231:25571/ccccccccccccccccc.lua")  
+            local fn, compileErr = _rawLoadstring(code)  
+            if not fn then error(compileErr or "loadstring failed") end  
+            fn()  
+        end)  
+        if success then  
+            ahk_combo_script_loaded = true  
+            if Library and Library.Notify then  
+                Library:Notify({ Title = "AHK Combo", Content = "Script loaded!", Duration = 3 })  
+            end  
+        else  
+            ahk_combo_script_loaded = false  
+            warn("[Nameless Combo Error]:", err)  
+            if Library and Library.Notify then  
+                Library:Notify({ Title = "AHK Combo", Content = tostring(err), Duration = 6 })  
+            end  
+        end  
+    end)  
+end  
+  
+-- ============================================================  
+-- SKILL EXTENDERS  
+-- ============================================================  
+local Extenders = {  
+    Sanguine = { Enabled = false, Distance = 120 },  
+    DTalon   = { Enabled = false, Distance = 120 },  
+    Diamond  = { Enabled = false, Distance = 120 },  
+    EClaw    = { Enabled = false, Distance = 120 },  
+}  
+  
+local activeBoostCancel = nil  
+local isExtending = false  
+local cancelExtension = false  
+  
+local function cancelActiveBoost()  
+    cancelExtension = true  
+    isExtending = false  
+    if activeBoostCancel then  
+        local cancel = activeBoostCancel  
+        activeBoostCancel = nil  
+        cancel()  
+    end  
+end  
+  
+local function executeSkillExtender(distance)  
+    if isExtending then return end  
+    local char = lp.Character  
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+    local hum = char and char:FindFirstChild("Humanoid")  
+    if not hrp or not hum or hum.Health <= 0 then return end  
+  
+    isExtending = true  
+    cancelExtension = false  
+  
+    local function stopExtender()  
+        cancelExtension = true  
+        isExtending = false  
+        if activeBoostCancel == stopExtender then activeBoostCancel = nil end  
+    end  
+    activeBoostCancel = stopExtender  
+  
+    pcall(function()  
+        local excludeList = { char }  
+        if workspace:FindFirstChild("Characters") then _tableInsert(excludeList, workspace.Characters) end  
+        if workspace:FindFirstChild("Enemies") then _tableInsert(excludeList, workspace.Enemies) end  
+        if workspace:FindFirstChild("_WorldOrigin") then _tableInsert(excludeList, workspace._WorldOrigin) end  
+  
+        local rayParams = RaycastParams.new()  
+        local filterType = Enum.RaycastFilterType and (Enum.RaycastFilterType.Exclude or Enum.RaycastFilterType.Blacklist)  
+        if filterType then rayParams.FilterType = filterType end  
+        rayParams.FilterDescendantsInstances = excludeList  
+        rayParams.IgnoreWater = true  
+  
+        local look = hrp.CFrame.LookVector  
+        local dir = _V3New(look.X, 0, look.Z).Unit  
+        if dir.Magnitude < 0.001 then dir = hrp.CFrame.LookVector end  
+  
+        local totalDist = _mathClamp(distance or 120, 20, 1000)  
+        local duration = _mathClamp(totalDist / 220, 0.28, 1.15)  
+        local startTime = _osClock()  
+        local movedDist = 0  
+  
+        while (_osClock() - startTime) < duration and not cancelExtension do  
+            local elapsed = _osClock() - startTime  
+            local progress = _mathClamp(elapsed / duration, 0, 1)  
+            local easeProgress = (1 - _mathCos(progress * _mathPi)) * 0.5  
+            local targetDist = totalDist * easeProgress  
+            local step = targetDist - movedDist  
+  
+            hrp.AssemblyLinearVelocity = _V3zero  
+  
+            if step > 0 then  
+                local currentPos = hrp.Position  
+                local checkRay = workspace:Raycast(currentPos, dir * (step + 1.2), rayParams)  
+                if checkRay and checkRay.Instance and checkRay.Instance.CanCollide then  
+                    local safePos = checkRay.Position - (dir * 0.8)  
+                    hrp.CFrame = hrp.CFrame + (safePos - currentPos)  
+                    break  
+                else  
+                    hrp.CFrame = hrp.CFrame + (dir * step)  
+                    movedDist = targetDist  
+                end  
+            end  
+  
+            RunService.Heartbeat:Wait()  
+        end  
+    end)  
+  
+    isExtending = false  
+    if activeBoostCancel == stopExtender then activeBoostCancel = nil end  
+end  
+  
+local function hookSkillExtendersChar(char)  
+    if not char then return end  
+    task.spawn(function()  
+        local hum = char:WaitForChild("Humanoid", 10)  
+        if not hum then return end  
+        local animator = hum:WaitForChild("Animator", 10)  
+  
+        local function onAnim(track)  
+            local anim = track.Animation  
+            local animId = anim and tostring(anim.AnimationId) or ""  
+            local animName = _stringLower(track.Name)  
+  
+            if animId:find("14418371629") or animName:find("ghoulzgrab")  
+               or animId:find("18839092454") or animId:find("18839094056")  
+               or animName:find("dtalon_zexecute") or animName:find("dtalon_zregularhit") then  
+                cancelActiveBoost()  
+                return  
+            end  
+  
+            local isRushAnim = animId:find("14418370048") or animName == "ghoulz" or animName:find("ghoulzcharge")  
+                            or animId:find("18839090707") or animId:find("18839089313") or animName:find("dtalon")  
+                            or animId:find("6922257822") or animId:find("6922139258")  
+                            or animId:find("14414815375") or animName:find("diamond")  
+                            or animId:find("127566271587175") or animId:find("6875442680")  
+                            or animId:find("6875496851") or animName:find("electro")  
+  
+            if isExtending and not isRushAnim then  
+                cancelActiveBoost()  
+                return  
+            end  
+  
+            if Extenders.Sanguine.Enabled and (animId:find("14418370048") or animName == "ghoulz") then  
+                task.spawn(function() executeSkillExtender(Extenders.Sanguine.Distance) end)  
+            end  
+  
+            if Extenders.DTalon.Enabled and (animId:find("18839090707") or animName == "dtalon_zdash") then  
+                task.spawn(function() executeSkillExtender(Extenders.DTalon.Distance) end)  
+            elseif Extenders.DTalon.Enabled and (animId:find("18839089313") or animName == "dtalon_zcharge") then  
+                local conn  
+                conn = track.Stopped:Connect(function()  
+                    if conn then conn:Disconnect(); conn = nil end  
+                    task.wait(0.02)  
+                    if not isExtending and Extenders.DTalon.Enabled then  
+                        executeSkillExtender(Extenders.DTalon.Distance)  
+                    end  
+                end)  
+            end  
+  
+            if Extenders.Diamond.Enabled then  
+                local isM1Tackle = (animId:find("6922139258") or animName == "diamondtackle" or animName:find("tackle"))  
+                local isSkillC   = (animId:find("6922257822") or animName == "diamondc")  
+                if isM1Tackle or isSkillC then  
+                    task.spawn(function() executeSkillExtender(Extenders.Diamond.Distance) end)  
+                elseif animId:find("14414815375") or animName == "diamondccharge" then  
+                    local conn  
+                    conn = track.Stopped:Connect(function()  
+                        if conn then conn:Disconnect(); conn = nil end  
+                        task.wait(0.02)  
+                        if not isExtending and Extenders.Diamond.Enabled then  
+                            executeSkillExtender(Extenders.Diamond.Distance)  
+                        end  
+                    end)  
+                end  
+            end  
+  
+            if Extenders.EClaw.Enabled and (animId:find("127566271587175") or animId:find("6875442680")  
+                or animId:find("6875496851") or animName:find("electroclawx")) then  
+                task.spawn(function() executeSkillExtender(Extenders.EClaw.Distance) end)  
+            end  
+        end  
+  
+        if animator then  
+            animator.AnimationPlayed:Connect(onAnim)  
+        else  
+            hum.AnimationPlayed:Connect(onAnim)  
+        end  
+    end)  
+end  
+  
+registerConnection(lp.CharacterAdded:Connect(hookSkillExtendersChar))  
+if lp.Character then hookSkillExtendersChar(lp.Character) end  
+  
+registerConnection(workspace.ChildAdded:Connect(function(child)  
+    if not Extenders.Diamond.Enabled or isExtending then return end  
+    if child.Name == "DiamondTAPEffect" then  
+        local char = lp.Character  
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+        if hrp and (child:GetPivot().Position - hrp.Position).Magnitude < 20 then  
+            task.spawn(function() executeSkillExtender(Extenders.Diamond.Distance) end)  
+        end  
+    end  
+end))  
+  
+registerConnection(UserInputService.InputBegan:Connect(function(input)  
+    if isExtending then  
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then  
+            cancelActiveBoost()  
+        elseif input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.Q  
+            or input.KeyCode == Enum.KeyCode.X or input.KeyCode == Enum.KeyCode.C  
+            or input.KeyCode == Enum.KeyCode.V then  
+            cancelActiveBoost()  
+        end  
+    end  
+end))  
+  
+EClawBoost = {  
+    Toggle = function(_, v) Extenders.EClaw.Enabled = v end,  
+    SetPower = function(_, v) end,  
+    SetDuration = function(_, v) end,  
+    SetRequiredCharge = function(_, v) end,  
+}  
+  
+-- ============================================================  
+-- FAKE ACCESSORIES (Headless / Korblox)  
+-- ============================================================  
+local fakeHeadlessEnabled = false  
+local fakeHeadlessVersion = "V1"  
+local fakeKorbloxEnabled = false  
+local fakeKorbloxVersion = "V1"  
+local korbloxMeshes = {}  
+  
+function applyFakeKorblox()  
+    local char = lp.Character if not char then return end  
+    local rl  = char:FindFirstChild("RightUpperLeg")  
+    local rl2 = char:FindFirstChild("RightLowerLeg")  
+    local rf  = char:FindFirstChild("RightFoot")  
+    if rl then  
+        rl.Transparency = 1  
+        for _, c in pairs(rl:GetChildren()) do  
+            if c:IsA("SpecialMesh") then c:Destroy() end  
+        end  
+        local mesh = _Instance("SpecialMesh")  
+        mesh.MeshId = "rbxassetid://139607718"  
+        mesh.TextureId = "rbxassetid://139607673"  
+        mesh.Scale = _V3New(1,1,1)  
+        mesh.Parent = rl  
+        _tableInsert(korbloxMeshes, mesh)  
+    end  
+    if rl2 then rl2.Transparency = 1 end  
+    if rf  then rf.Transparency  = 1 end  
+    if fakeKorbloxVersion == "V2" then  
+        for _, n in pairs({"LeftUpperLeg","LeftLowerLeg","LeftFoot"}) do  
+            local p = char:FindFirstChild(n) if p then p.Transparency = 1 end  
+        end  
+    end  
+end  
+  
+function removeFakeKorblox()  
+    for _, m in pairs(korbloxMeshes) do pcall(function() m:Destroy() end) end  
+    korbloxMeshes = {}  
+    local char = lp.Character if not char then return end  
+    for _, n in pairs({"RightUpperLeg","RightLowerLeg","RightFoot","LeftUpperLeg","LeftLowerLeg","LeftFoot"}) do  
+        local p = char:FindFirstChild(n) if p then p.Transparency = 0 end  
+    end  
+end  
+  
+function applyFakeHeadless()  
+    local char = lp.Character if not char then return end  
+    local head = char:FindFirstChild("Head")  
+    if head then  
+        head.Transparency = 1  
+        local face = head:FindFirstChild("face")  
+        if face then face.Transparency = 1 end  
+    end  
+    if fakeHeadlessVersion == "V2" then  
+        for _, obj in pairs(char:GetChildren()) do  
+            if obj:IsA("Accessory") then  
+                local handle = obj:FindFirstChild("Handle")  
+                if handle then handle.Transparency = 1 end  
+            end  
+        end  
+    end  
+end  
+  
+function removeFakeHeadless()  
+    local char = lp.Character if not char then return end  
+    local head = char:FindFirstChild("Head")  
+    if head then  
+        head.Transparency = 0  
+        local face = head:FindFirstChild("face")  
+        if face then face.Transparency = 0 end  
+    end  
+    for _, obj in pairs(char:GetChildren()) do  
+        if obj:IsA("Accessory") then  
+            local handle = obj:FindFirstChild("Handle")  
+            if handle then handle.Transparency = 0 end  
+        end  
+    end  
+end  
+  
+local function onCharacterAddedApparence(char)  
+    task.spawn(function()  
+        task.wait(0.3)  
+        if fakeHeadlessEnabled then applyFakeHeadless() end  
+        if fakeKorbloxEnabled then applyFakeKorblox() end  
+    end)  
+end  
+registerConnection(lp.CharacterAdded:Connect(onCharacterAddedApparence))  
+if lp.Character then onCharacterAddedApparence(lp.Character) end  
+  
+-- ============================================================  
+-- MOVEMENT (Fly / Speed / NoClip)  
+-- ============================================================  
+local flySettings = { flyActive = false, noclipActive = false, mode = "CFrame", speed = 50, incore = nil, nocore = nil }  
+local speedSettings = { speedActive = false, mode = "WalkSpeed", speedValue = 50, incore = nil }  
+  
+local function StartFly()  
+    if flySettings.incore then flySettings.incore:Disconnect() end  
+    flySettings.flyActive = true  
+    local function _flyCallback()  
+        local char = lp.Character  
+        local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+        local hum = char and char:FindFirstChildOfClass("Humanoid")  
+        if not flySettings.flyActive or not hrp or not hum then return end  
+        local moveDir = hum.MoveDirection  
+        local camCF = camera.CFrame  
+        local direction = _V3zero  
+  
+        if moveDir.Magnitude > 0 then  
+            local relativeMove = camCF:VectorToObjectSpace(moveDir)  
+            direction = ((camCF.RightVector * relativeMove.X) + (camCF.LookVector * -relativeMove.Z)).Unit  
+        end  
+  
+        local _speed = flySettings.speed  
+        if flySettings.mode == "CFrame" then  
+            hum.PlatformStand = true  
+            hrp.CFrame = hrp.CFrame + (direction * (_speed * 0.1))  
+            hrp.Velocity = _V3zero  
+        elseif flySettings.mode == "Velocity" then  
+            hrp.Velocity = (direction * _speed) + _V3New(0, 2, 0)  
+        end  
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then  
+            hrp.CFrame = hrp.CFrame + _V3New(0, _speed / 15, 0)  
+        end  
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then  
+            hrp.CFrame = hrp.CFrame + _V3New(0, -_speed / 15, 0)  
+        end  
+    end  
+    flySettings.incore = RunService.Stepped:Connect(_flyCallback)  
+end  
+  
+local function StopFly()  
+    flySettings.flyActive = false  
+    if flySettings.incore then flySettings.incore:Disconnect(); flySettings.incore = nil end  
+    if lp.Character and lp.Character:FindFirstChild("Humanoid") then  
+        lp.Character.Humanoid.PlatformStand = false  
+    end  
+end  
+  
+local cachedNoClipParts = {}  
+local noClipCharAddedConn = nil  
+  
+local function refreshNoClipCache()  
+    _tableClear(cachedNoClipParts)  
+    local char = lp.Character  
+    if char then  
+        for _, p in ipairs(char:GetDescendants()) do  
+            if p:IsA("BasePart") then _tableInsert(cachedNoClipParts, p) end  
+        end  
+    end  
+end  
+  
+local function StartNoClip()  
+    if flySettings.nocore then flySettings.nocore:Disconnect(); flySettings.nocore = nil end  
+    flySettings.noclipActive = true  
+    refreshNoClipCache()  
+    if not noClipCharAddedConn then  
+        noClipCharAddedConn = lp.CharacterAdded:Connect(function()  
+            task.wait(0.2)  
+            if flySettings.noclipActive then refreshNoClipCache() end  
+        end)  
+    end  
+    local function _noclipCallback()  
+        local parts = cachedNoClipParts  
+        for i = 1, #parts do  
+            local p = parts[i]  
+            if p and p.Parent then p.CanCollide = false end  
+        end  
+    end  
+    flySettings.nocore = RunService.Stepped:Connect(_noclipCallback)  
+end  
+  
+local function StopNoClip()  
+    flySettings.noclipActive = false  
+    if flySettings.nocore then flySettings.nocore:Disconnect(); flySettings.nocore = nil end  
+    if noClipCharAddedConn then noClipCharAddedConn:Disconnect(); noClipCharAddedConn = nil end  
+    _tableClear(cachedNoClipParts)  
+end  
+  
+local function applySpeedHack()  
+    local char = lp.Character  
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+    local hum = char and char:FindFirstChildOfClass("Humanoid")  
+    if not hrp or not hum then return end  
+    local moveDir = hum.MoveDirection  
+    local sv = speedSettings.speedValue  
+    local mode = speedSettings.mode  
+    if mode == "WalkSpeed" then  
+        hum.WalkSpeed = sv  
+    elseif mode == "CFrame" and moveDir.Magnitude > 0 then  
+        hrp.CFrame = hrp.CFrame + (moveDir * (sv * 0.01))  
+    elseif mode == "Velocity" and moveDir.Magnitude > 0 then  
+        hrp.Velocity = _V3New(moveDir.X * sv, hrp.Velocity.Y, moveDir.Z * sv)  
+    elseif mode == "TP-Flash" and moveDir.Magnitude > 0 then  
+        hrp.CFrame = hrp.CFrame * _CFrameNew(0, 0, -sv / 50)  
+    elseif mode == "AnimSpeed" then  
+        hum.WalkSpeed = sv  
+        for _, track in ipairs(hum:GetPlayingAnimationTracks()) do  
+            track:AdjustSpeed(sv / 16)  
+        end  
+    end  
+end  
+  
+local speedConn = nil  
+local function StartSpeedHack()  
+    speedSettings.speedActive = true  
+    if speedConn then speedConn:Disconnect() end  
+    speedConn = RunService.Heartbeat:Connect(applySpeedHack)  
+end  
+  
+local function StopSpeedHack()  
+    speedSettings.speedActive = false  
+    if speedConn then speedConn:Disconnect(); speedConn = nil end  
+    if lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") then  
+        lp.Character.Humanoid.WalkSpeed = 16  
+    end  
+end  
+  
+-- ============================================================  
+-- SUPER JUMP  
+-- ============================================================  
+local superJumpEnabled = false  
+local superJumpMode = "V1"  
+local superJumpPower = 150  
+local normalJumpPower = 50  
+local superJumpButton = nil  
+local superJumpV1Conn = nil  
+local superJumpCharAddedConn = nil  
+  
+local function applySuperJumpV1()  
+    local char = lp.Character if not char then return end  
+    local hum = char:FindFirstChildOfClass("Humanoid")  
+    if hum then  
+        hum.UseJumpPower = true  
+        hum.JumpPower = superJumpPower  
+    end  
+end  
+  
+local function resetSuperJumpToNormal()  
+    local char = lp.Character if not char then return end  
+    local hum = char:FindFirstChildOfClass("Humanoid")  
+    if hum then hum.JumpPower = normalJumpPower end  
+end  
+  
+local function doSuperJumpImpulse()  
+    local char = lp.Character  
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+    local hum = char and char:FindFirstChildOfClass("Humanoid")  
+    if hrp then  
+        hrp.Velocity = _V3New(hrp.Velocity.X, superJumpPower, hrp.Velocity.Z)  
+        if hum then  
+            hum.UseJumpPower = true  
+            hum.JumpPower = superJumpPower  
+            pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end)  
+        end  
+    end  
+end  
+  
+local function createSuperJumpButton()  
+    if superJumpButton then return end  
+    local gui = _Instance("ScreenGui")  
+    gui.Name = "SuperJumpBtn"  
+    gui.ResetOnSpawn = false  
+    getSafeGuiParent(gui)  
+    if _isScriptHidden then gui.Enabled = false end  
+  
+    local btn = _Instance("TextButton", gui)  
+    btn.Size = _UDim2New(0, 80, 0, 26)  
+    btn.Position = _UDim2New(0.05, 0, 0.78, 0)  
+    btn.BackgroundColor3 = _C3fromRGB(16, 18, 24)  
+    btn.BackgroundTransparency = 0.15  
+    btn.TextColor3 = _C3fromRGB(255, 255, 255)  
+    btn.Font = Enum.Font.GothamBold  
+    btn.TextSize = 10  
+    btn.Text = "🚀 JUMP"  
+    btn.BorderSizePixel = 0  
+    btn.AutoButtonColor = false  
+    _Instance("UICorner", btn).CornerRadius = UDim.new(0, 7)  
+    local stroke = _Instance("UIStroke", btn)  
+    stroke.Thickness = 1.2  
+    stroke.Color = _C3fromRGB(165, 95, 255)  
+  
+    local dragging, dragStart, startPos, dragMoved = false, nil, nil, false  
+  
+    btn.InputBegan:Connect(function(i)  
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+            dragging = true  
+            dragMoved = false  
+            dragStart = i.Position  
+            startPos = btn.AbsolutePosition  
+        end  
+    end)  
+  
+    UserInputService.InputChanged:Connect(function(i)  
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then  
+            local delta = i.Position - dragStart  
+            if delta.Magnitude > 4 then dragMoved = true end  
+            local vp = workspace.CurrentCamera.ViewportSize  
+            btn.Position = _UDim2New(  
+                0, _mathClamp(startPos.X + delta.X, 0, vp.X - btn.AbsoluteSize.X),  
+                0, _mathClamp(startPos.Y + delta.Y, 0, vp.Y - btn.AbsoluteSize.Y)  
+            )  
+        end  
+    end)  
+  
+    UserInputService.InputEnded:Connect(function(i)  
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+            if dragging and not dragMoved then doSuperJumpImpulse() end  
+            dragging = false  
+        end  
+    end)  
+  
+    btn.MouseButton1Click:Connect(function()  
+        if not dragMoved then doSuperJumpImpulse() end  
+    end)  
+  
+    btn.Activated:Connect(function()  
+        if not dragMoved then doSuperJumpImpulse() end  
+    end)  
+  
+    superJumpButton = gui  
+end  
+  
+local function destroySuperJumpButton()  
+    if superJumpButton then superJumpButton:Destroy(); superJumpButton = nil end  
+end  
+  
+local function updateSuperJumpV1State()  
+    if superJumpV1Conn then superJumpV1Conn:Disconnect(); superJumpV1Conn = nil end  
+    if not (superJumpEnabled and superJumpMode == "V1") then return end  
+  
+    applySuperJumpV1()  
+    local char = lp.Character  
+    local hum = char and char:FindFirstChildOfClass("Humanoid")  
+    if hum then  
+        superJumpV1Conn = hum:GetPropertyChangedSignal("JumpPower"):Connect(function()  
+            if superJumpEnabled and superJumpMode == "V1" and hum.JumpPower ~= superJumpPower then  
+                hum.UseJumpPower = true  
+                hum.JumpPower = superJumpPower  
+            end  
+        end)  
+    end  
+    if not superJumpCharAddedConn then  
+        superJumpCharAddedConn = lp.CharacterAdded:Connect(function()  
+            task.wait(0.2)  
+            if superJumpEnabled and superJumpMode == "V1" then  
+                updateSuperJumpV1State()  
+            end  
+        end)  
+    end  
+end  
+  
+local function updateSuperJumpState()  
+    if not superJumpEnabled then  
+        if superJumpV1Conn then superJumpV1Conn:Disconnect(); superJumpV1Conn = nil end  
+        resetSuperJumpToNormal()  
+        if superJumpButton then destroySuperJumpButton() end  
+        return  
+    end  
+  
+    if superJumpMode == "V1" then  
+        if superJumpButton then destroySuperJumpButton() end  
+        updateSuperJumpV1State()  
+    elseif superJumpMode == "V2" then  
+        if superJumpV1Conn then superJumpV1Conn:Disconnect(); superJumpV1Conn = nil end  
+        resetSuperJumpToNormal()  
+        createSuperJumpButton()  
+    elseif superJumpMode == "V3" then  
+        if superJumpV1Conn then superJumpV1Conn:Disconnect(); superJumpV1Conn = nil end  
+        resetSuperJumpToNormal()  
+        if superJumpButton then destroySuperJumpButton() end  
+    end  
+end  
+  
+local function isPlayerOnGround()  
+    local char = lp.Character  
+    if not char then return false end  
+    local hum = char:FindFirstChildOfClass("Humanoid")  
+    local hrp = char:FindFirstChild("HumanoidRootPart")  
+    if not hum or not hrp then return false end  
+  
+    if hum.FloorMaterial ~= Enum.Material.Air then return true end  
+  
+    local rayParams = RaycastParams.new()  
+    rayParams.FilterDescendantsInstances = {char}  
+    rayParams.FilterType = Enum.RaycastFilterType.Exclude  
+    local ray = workspace:Raycast(hrp.Position, _V3New(0, -4.5, 0), rayParams)  
+    return ray ~= nil  
+end  
+  
+local lastSuperJumpV3Time = 0  
+local function doSuperJumpV3()  
+    if not superJumpEnabled or superJumpMode ~= "V3" then return end  
+    local char = lp.Character  
+    if not char then return end  
+    local hum = char:FindFirstChildOfClass("Humanoid")  
+    local hrp = char:FindFirstChild("HumanoidRootPart")  
+    if not hum or not hrp then return end  
+  
+    if not isPlayerOnGround() then return end  
+    if (_osClock() - lastSuperJumpV3Time) < 0.25 then return end  
+    lastSuperJumpV3Time = _osClock()  
+  
+    hrp.Velocity = _V3New(hrp.Velocity.X, superJumpPower, hrp.Velocity.Z)  
+    local origJump = hum.JumpPower  
+    hum.UseJumpPower = true  
+    hum.JumpPower = superJumpPower  
+    pcall(function() hum:ChangeState(Enum.HumanoidStateType.Jumping) end)  
+    pcall(function() hum:Jump() end)  
+    task.delay(0.15, function()  
+        if hum then hum.JumpPower = origJump end  
+    end)  
+end  
+  
+registerConnection(UserInputService.JumpRequest:Connect(function()  
+    if superJumpEnabled and superJumpMode == "V3" then  
+        doSuperJumpV3()  
+    end  
+end))  
+  
+registerConnection(UserInputService.InputBegan:Connect(function(input, gameProcessed)  
+    if gameProcessed then return end  
+    if input.KeyCode == Enum.KeyCode.Space then  
+        if superJumpEnabled and superJumpMode == "V3" then  
+            doSuperJumpV3()  
+        end  
+    end  
+end))  
+  
+local function hookHumanoidJumping(char)  
+    local hum = char:WaitForChild("Humanoid", 10)  
+    if hum then  
+        hum.Jumping:Connect(function(isActive)  
+            if isActive and superJumpEnabled and superJumpMode == "V3" then  
+                doSuperJumpV3()  
+            end  
+        end)  
+    end  
+end  
+registerConnection(lp.CharacterAdded:Connect(hookHumanoidJumping))  
+if lp.Character then hookHumanoidJumping(lp.Character) end  
+  
+-- ============================================================  
+-- FLOATING MINI TOGGLES  
+-- ============================================================  
+local lastMiniPositions = {}  
+  
+local function createFloatingMiniToggle(config)  
+    local gui = _Instance("ScreenGui")  
+    gui.Name = config.Name or "MiniToggle"  
+    gui.ResetOnSpawn = false  
+    getSafeGuiParent(gui)  
+    if _isScriptHidden then gui.Enabled = false end  
+  
+    local btn = _Instance("TextButton", gui)  
+    btn.Size = _UDim2New(0, 60, 0, 34)  
+    btn.Position = lastMiniPositions[config.Name] or config.DefaultPos or _UDim2New(0.02, 0, 0.45, 0)  
+    btn.BackgroundColor3 = _C3fromRGB(255, 255, 255)  
+    btn.AutoButtonColor = false  
+    btn.Text = ""  
+    btn.BorderSizePixel = 0  
+    btn.Active = true  
+    btn.ClipsDescendants = true  
+  
+    _Instance("UICorner", btn).CornerRadius = UDim.new(0, 7)  
+  
+    local btnStroke = _Instance("UIStroke", btn)  
+    btnStroke.Thickness = 1  
+    btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border  
+    btnStroke.Color = _C3fromRGB(45, 45, 60)  
+    btnStroke.Transparency = 0.2  
+  
+    local btnGrad = _Instance("UIGradient", btn)  
+    btnGrad.Rotation = 90  
+    btnGrad.Color = ColorSequence.new({  
+        ColorSequenceKeypoint.new(0, _C3fromRGB(24, 25, 34)),  
+        ColorSequenceKeypoint.new(1, _C3fromRGB(14, 15, 20))  
+    })  
+  
+    local topBar = _Instance("Frame", btn)  
+    topBar.Size = _UDim2New(1, -16, 0, 2)  
+    topBar.Position = _UDim2New(0.5, 0, 0, 3)  
+    topBar.AnchorPoint = _V2New(0.5, 0)  
+    topBar.BorderSizePixel = 0  
+    topBar.BackgroundColor3 = _C3fromRGB(60, 62, 75)  
+    topBar.BackgroundTransparency = 0.5  
+    topBar.Active = false  
+    _Instance("UICorner", topBar).CornerRadius = UDim.new(1, 0)  
+  
+    local titleLabel = _Instance("TextLabel", btn)  
+    titleLabel.Size = _UDim2New(1, 0, 0, 13)  
+    titleLabel.Position = _UDim2New(0, 0, 0, 5)  
+    titleLabel.BackgroundTransparency = 1  
+    titleLabel.Font = Enum.Font.GothamBold  
+    titleLabel.TextSize = 10  
+    titleLabel.Text = config.Title or "ESP"  
+    titleLabel.TextColor3 = _C3fromRGB(255, 255, 255)  
+    titleLabel.TextStrokeColor3 = _C3fromRGB(0, 0, 0)  
+    titleLabel.TextStrokeTransparency = 0.6  
+    titleLabel.Active = false  
+  
+    local statusHold = _Instance("Frame", btn)  
+    statusHold.Size = _UDim2New(0, 46, 0, 11)  
+    statusHold.Position = _UDim2New(0.5, 0, 0, 19)  
+    statusHold.AnchorPoint = _V2New(0.5, 0)  
+    statusHold.BorderSizePixel = 0  
+    statusHold.BackgroundColor3 = _C3fromRGB(28, 28, 38)  
+    statusHold.BackgroundTransparency = 0.4  
+    statusHold.Active = false  
+    _Instance("UICorner", statusHold).CornerRadius = UDim.new(1, 0)  
+  
+    local statusStroke = _Instance("UIStroke", statusHold)  
+    statusStroke.Thickness = 1  
+    statusStroke.Color = _C3fromRGB(55, 55, 70)  
+    statusStroke.Transparency = 0.5  
+    statusStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border  
+  
+    local dot = _Instance("Frame", statusHold)  
+    dot.Size = _UDim2New(0, 4, 0, 4)  
+    dot.Position = _UDim2New(0, 6, 0.5, 0)  
+    dot.AnchorPoint = _V2New(0, 0.5)  
+    dot.BorderSizePixel = 0  
+    dot.BackgroundColor3 = _C3fromRGB(235, 75, 75)  
+    dot.Active = false  
+    _Instance("UICorner", dot).CornerRadius = UDim.new(1, 0)  
+  
+    local statusText = _Instance("TextLabel", statusHold)  
+    statusText.Size = _UDim2New(1, -14, 1, 0)  
+    statusText.Position = _UDim2New(0, 12, 0, 0)  
+    statusText.BackgroundTransparency = 1  
+    statusText.Font = Enum.Font.GothamBold  
+    statusText.TextSize = 8  
+    statusText.Text = "OFF"  
+    statusText.TextColor3 = _C3fromRGB(150, 150, 170)  
+    statusText.TextXAlignment = Enum.TextXAlignment.Center  
+    statusText.Active = false  
+  
+    local function updateVisuals(state)  
+        state = (state and true) or false  
+        local accent = _C3fromRGB(165, 95, 255)  
+        if state then  
+            btnStroke.Color = accent  
+            btnStroke.Transparency = 0  
+            btnGrad.Color = ColorSequence.new({  
+                ColorSequenceKeypoint.new(0, _C3fromRGB(38, 24, 60)),  
+                ColorSequenceKeypoint.new(1, _C3fromRGB(20, 16, 32))  
+            })  
+            topBar.BackgroundColor3 = accent  
+            topBar.BackgroundTransparency = 0.1  
+            statusHold.BackgroundColor3 = _C3fromRGB(48, 28, 80)  
+            statusHold.BackgroundTransparency = 0.2  
+            statusStroke.Color = accent  
+            statusStroke.Transparency = 0.3  
+            dot.BackgroundColor3 = _C3fromRGB(195, 135, 255)  
+            statusText.Text = "ON"  
+            statusText.TextColor3 = _C3fromRGB(255, 255, 255)  
+        else  
+            btnStroke.Color = _C3fromRGB(50, 52, 68)  
+            btnStroke.Transparency = 0.25  
+            btnGrad.Color = ColorSequence.new({  
+                ColorSequenceKeypoint.new(0, _C3fromRGB(24, 25, 34)),  
+                ColorSequenceKeypoint.new(1, _C3fromRGB(14, 15, 20))  
+            })  
+            topBar.BackgroundColor3 = _C3fromRGB(60, 62, 75)  
+            topBar.BackgroundTransparency = 0.6  
+            statusHold.BackgroundColor3 = _C3fromRGB(28, 28, 38)  
+            statusHold.BackgroundTransparency = 0.4  
+            statusStroke.Color = _C3fromRGB(55, 55, 70)  
+            statusStroke.Transparency = 0.5  
+            dot.BackgroundColor3 = _C3fromRGB(235, 75, 75)  
+            statusText.Text = "OFF"  
+            statusText.TextColor3 = _C3fromRGB(150, 150, 170)  
+        end  
+    end  
+  
+    local initialState = false  
+    if config.GetState then  
+        pcall(function() initialState = (config.GetState() and true) or false end)  
+    end  
+    updateVisuals(initialState)  
+  
+    local dragging, dragStart, startPos, hasMoved = false, nil, nil, false  
+    btn.InputBegan:Connect(function(i)  
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+            dragging = true  
+            dragStart = i.Position  
+            startPos = btn.AbsolutePosition  
+            hasMoved = false  
+        end  
+    end)  
+    UserInputService.InputChanged:Connect(function(i)  
+        if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then  
+            local delta = i.Position - dragStart  
+            if delta.Magnitude > 6 then hasMoved = true end  
+            local vp = workspace.CurrentCamera.ViewportSize  
+            local newPos = _UDim2New(  
+                0, _mathClamp(startPos.X + delta.X, 0, vp.X - btn.AbsoluteSize.X),  
+                0, _mathClamp(startPos.Y + delta.Y, 0, vp.Y - btn.AbsoluteSize.Y)  
+            )  
+            btn.Position = newPos  
+            if config.Name then lastMiniPositions[config.Name] = newPos end  
+        end  
+    end)  
+    UserInputService.InputEnded:Connect(function(i)  
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+            dragging = false  
+        end  
+    end)  
+  
+    local isToggling = false  
+    local function doToggle()  
+        if hasMoved or isToggling then return end  
+        isToggling = true  
+        local cur = false  
+        if config.GetState then  
+            pcall(function() cur = (config.GetState() and true) or false end)  
+        end  
+        local newState = not cur  
+        if config.SetState then  
+            pcall(function() config.SetState(newState) end)  
+        end  
+        updateVisuals(newState)  
+        task.delay(0.12, function() isToggling = false end)  
+    end  
+  
+    btn.Activated:Connect(doToggle)  
+    btn.MouseButton1Click:Connect(doToggle)  
+  
+    return {  
+        Gui = gui,  
+        Button = btn,  
+        Update = updateVisuals,  
+        Destroy = function()  
+            if gui then gui:Destroy(); gui = nil end  
+        end  
+    }  
+end  
+  
+local flyMini, speedMini, espMini, stretchedMini = nil, nil, nil, nil  
+  
+local function CreateFlyMiniToggle()  
+    if flyMini then return end  
+    flyMini = createFloatingMiniToggle({  
+        Name = "FlyMiniToggle",  
+        Title = "FLY",  
+        DefaultPos = _UDim2New(0, 15, 0.40, 0),  
+        GetState = function() return (flySettings.flyActive and true) or false end,  
+        SetState = function(state)  
+            flySettings.flyActive = state  
+            if state then StartFly() else StopFly() end  
+        end,  
+    })  
+end  
+local function DestroyFlyMiniToggle()  
+    if flyMini then flyMini.Destroy(); flyMini = nil end  
+end  
+  
+local function CreateSpeedMiniToggle()  
+    if speedMini then return end  
+    speedMini = createFloatingMiniToggle({  
+        Name = "SpeedMiniToggle",  
+        Title = "SPEED",  
+        DefaultPos = _UDim2New(0, 15, 0.40, 38),  
+        GetState = function() return (speedSettings.speedActive and true) or false end,  
+        SetState = function(state)  
+            speedSettings.speedActive = state  
+            if state then StartSpeedHack() else StopSpeedHack() end  
+        end,  
+    })  
+end  
+local function DestroySpeedMiniToggle()  
+    if speedMini then speedMini.Destroy(); speedMini = nil end  
+end  
+  
+local function CreateESPMiniToggle()  
+    if espMini then return end  
+    espMini = createFloatingMiniToggle({  
+        Name = "ESPMiniToggle",  
+        Title = "ESP",  
+        DefaultPos = _UDim2New(0, 15, 0.40, 76),  
+        GetState = function()  
+            return (ESPModule and ESPModule.GetESPEnabled and ESPModule:GetESPEnabled() and true) or false  
+        end,  
+        SetState = function(state)  
+            if ESPModule and ESPModule.SetESPEnabled then  
+                ESPModule:SetESPEnabled(state)  
+            end  
+        end,  
+    })  
+end  
+local function DestroyESPMiniToggle()  
+    if espMini then espMini.Destroy(); espMini = nil end  
+end  
+  
+-- ============================================================  
+-- STRETCHED MODULE (résolution + FOV + hotbar/tools)  
+-- ============================================================  
+StretchedModule = (function()  
+    local module = {}  
+    local config = {  
+        Enabled = false,  
+        Resolution = 0.75,  
+        CustomFOV = 80,  
+        ApplyFOV = true,  
+        ToolsEnabled = true,  
+        HotbarEnabled = true,  
+        BillboardsEnabled = true,  
+    }  
+  
+    local cameraConnection = nil  
+    local originalFOV = (workspace.CurrentCamera and workspace.CurrentCamera.FieldOfView) or 70  
+    local originalMeshScales = {}  
+    local originalPartSizes = {}  
+    local toolConnections = {}  
+    local originalHotbarProps = {}  
+    local originalBillboardOffsets = {}  
+  
+    local function getStretchFactor()  
+        if not config.Enabled or config.Resolution <= 0 then return 1.0 end  
+        return _mathClamp(1 / config.Resolution, 0.5, 3.0)  
+    end  
+  
+    local function updateCamera()  
+        pcall(function() RunService:UnbindFromRenderStep("NamelessStretchedScreen") end)  
+        if cameraConnection then cameraConnection:Disconnect(); cameraConnection = nil end  
+  
+        local currentCam = workspace.CurrentCamera or camera  
+        if not currentCam then return end  
+  
+        if config.Enabled then  
+            local function applyMatrix()  
+                local cam = workspace.CurrentCamera or camera  
+                if not cam then return end  
+                cam.CFrame = cam.CFrame * _CFrameNew(0, 0, 0, 1, 0, 0, 0, config.Resolution, 0, 0, 0, 1)  
+                if config.ApplyFOV and config.CustomFOV then  
+                    cam.FieldOfView = config.CustomFOV  
+                end  
+            end  
+            pcall(function()  
+                RunService:BindToRenderStep("NamelessStretchedScreen", Enum.RenderPriority.Camera.Value + 50, applyMatrix)  
+            end)  
+        else  
+            pcall(function() RunService:UnbindFromRenderStep("NamelessStretchedScreen") end)  
+            if config.ApplyFOV and currentCam then  
+                currentCam.FieldOfView = originalFOV  
+            end  
+        end  
+    end  
+  
+    local function applyToolStretch(obj, factor)  
+        if obj:IsA("SpecialMesh") then  
+            if not originalMeshScales[obj] then originalMeshScales[obj] = obj.Scale end  
+            local orig = originalMeshScales[obj]  
+            obj.Scale = _V3New(orig.X * factor, orig.Y, orig.Z * factor)  
+        elseif obj:IsA("MeshPart") or obj:IsA("BasePart") then  
+            if not originalPartSizes[obj] then originalPartSizes[obj] = obj.Size end  
+            local orig = originalPartSizes[obj]  
+            pcall(function() obj.Size = _V3New(orig.X * factor, orig.Y, orig.Z * factor) end)  
+        end  
+    end  
+  
+    local function restoreToolPart(obj)  
+        if obj:IsA("SpecialMesh") and originalMeshScales[obj] then  
+            obj.Scale = originalMeshScales[obj]  
+            originalMeshScales[obj] = nil  
+        elseif (obj:IsA("MeshPart") or obj:IsA("BasePart")) and originalPartSizes[obj] then  
+            pcall(function()  
+                obj.Size = originalPartSizes[obj]  
+                originalPartSizes[obj] = nil  
+            end)  
+        end  
+    end  
+  
+    local function stretchTool(tool, factor)  
+        if not tool or not tool:IsA("Tool") then return end  
+        for _, desc in ipairs(tool:GetDescendants()) do applyToolStretch(desc, factor) end  
+        if not toolConnections[tool] then  
+            toolConnections[tool] = tool.DescendantAdded:Connect(function(desc)  
+                if config.Enabled and config.ToolsEnabled then  
+                    task.wait()  
+                    applyToolStretch(desc, getStretchFactor())  
+                end  
+            end)  
+        end  
+    end  
+  
+    local function restoreTool(tool)  
+        if not tool or not tool:IsA("Tool") then return end  
+        if toolConnections[tool] then  
+            toolConnections[tool]:Disconnect()  
+            toolConnections[tool] = nil  
+        end  
+        for _, desc in ipairs(tool:GetDescendants()) do restoreToolPart(desc) end  
+    end  
+  
+    local function updateTools()  
+        local factor = getStretchFactor()  
+        local char = lp.Character  
+        if char then  
+            local currentTool = char:FindFirstChildOfClass("Tool")  
+            if currentTool then  
+                if config.Enabled and config.ToolsEnabled then  
+                    stretchTool(currentTool, factor)  
+                else  
+                    restoreTool(currentTool)  
+                end  
+            end  
+        end  
+        local currentCam = workspace.CurrentCamera  
+        local vm = currentCam and (currentCam:FindFirstChild("Viewmodel") or currentCam:FindFirstChild("ViewModel") or currentCam:FindFirstChild("Arms"))  
+        if vm then  
+            for _, desc in ipairs(vm:GetDescendants()) do  
+                if config.Enabled and config.ToolsEnabled then  
+                    applyToolStretch(desc, factor)  
+                else  
+                    restoreToolPart(desc)  
+                end  
+            end  
+        end  
+    end  
+  
+    local function findHotbars()  
+        local hotbars = {}  
+        local playerGui = lp:FindFirstChild("PlayerGui")  
+        if playerGui then  
+            local bfBackpack = playerGui:FindFirstChild("Backpack")  
+            local bfHotbar = bfBackpack and bfBackpack:FindFirstChild("Hotbar")  
+            if bfHotbar then _tableInsert(hotbars, bfHotbar) end  
+            local bfMain = playerGui:FindFirstChild("Main")  
+            local bfMainHotbar = bfMain and bfMain:FindFirstChild("Hotbar")  
+            if bfMainHotbar then _tableInsert(hotbars, bfMainHotbar) end  
+            for _, gui in ipairs(playerGui:GetChildren()) do  
+                if gui:IsA("ScreenGui") and gui.Name ~= "NamelessStretchedScreenGui" and not gui.Name:find("namelessWare") then  
+                    for _, desc in ipairs(gui:GetDescendants()) do  
+                        if (desc:IsA("Frame") or desc:IsA("CanvasGroup")) and (  
+                            desc.Name == "Hotbar" or desc.Name == "Toolbar" or  
+                            desc.Name == "InventoryBar" or desc.Name == "ItemBar" or  
+                            desc.Name == "BackpackBar"  
+                        ) then  
+                            _tableInsert(hotbars, desc)  
+                        end  
+                    end  
+                end  
+            end  
+        end  
+        pcall(function()  
+            local robloxGui = cloneref(game:GetService("CoreGui")):FindFirstChild("RobloxGui")  
+            local coreBackpack = robloxGui and robloxGui:FindFirstChild("Backpack")  
+            local coreHotbar = coreBackpack and coreBackpack:FindFirstChild("Hotbar")  
+            if coreHotbar then _tableInsert(hotbars, coreHotbar) end  
+        end)  
+        return hotbars  
+    end  
+  
+    local function stretchGuiElement(elem, factor)  
+        if not elem or not elem:IsA("GuiObject") then return end  
+        if not originalHotbarProps[elem] then  
+            originalHotbarProps[elem] = {  
+                Size = elem.Size, Position = elem.Position, AnchorPoint = elem.AnchorPoint  
+            }  
+        end  
+        local orig = originalHotbarProps[elem]  
+        local origSize, origPos = orig.Size, orig.Position  
+        local anchorX = orig.AnchorPoint.X  
+  
+        elem.Size = _UDim2New(  
+            origSize.X.Scale * factor, origSize.X.Offset * factor,  
+            origSize.Y.Scale, origSize.Y.Offset  
+        )  
+        local diffScale = (factor - 1) * (0.5 - anchorX) * origSize.X.Scale  
+        local diffOffset = (factor - 1) * (0.5 - anchorX) * origSize.X.Offset  
+        elem.Position = _UDim2New(  
+            origPos.X.Scale - diffScale, origPos.X.Offset - diffOffset,  
+            origPos.Y.Scale, origPos.Y.Offset  
+        )  
+    end  
+  
+    local function stretchSingleHotbar(hotbar, factor)  
+        stretchGuiElement(hotbar, factor)  
+        local container = hotbar:FindFirstChild("Container")  
+        local target = container or hotbar  
+        local layout = target:FindFirstChildOfClass("UIListLayout")  
+        local grid = target:FindFirstChildOfClass("UIGridLayout")  
+  
+        if grid then  
+            if not originalHotbarProps[grid] then  
+                originalHotbarProps[grid] = {  
+                    CellSize = grid.CellSize,  
+                    CellPadding = grid.CellPadding,  
+                    HorizontalAlignment = grid.HorizontalAlignment  
+                }  
+            end  
+            local orig = originalHotbarProps[grid]  
+            grid.CellSize = _UDim2New(orig.CellSize.X.Scale * factor, orig.CellSize.X.Offset * factor, orig.CellSize.Y.Scale, orig.CellSize.Y.Offset)  
+            grid.CellPadding = _UDim2New(orig.CellPadding.X.Scale * factor, orig.CellPadding.X.Offset * factor, orig.CellPadding.Y.Scale, orig.CellPadding.Y.Offset)  
+            grid.HorizontalAlignment = Enum.HorizontalAlignment.Center  
+        elseif layout then  
+            if not originalHotbarProps[layout] then  
+                originalHotbarProps[layout] = {  
+                    Padding = layout.Padding,  
+                    HorizontalAlignment = layout.HorizontalAlignment  
+                }  
+            end  
+            local orig = originalHotbarProps[layout]  
+            layout.Padding = UDim.new(orig.Padding.Scale * factor, orig.Padding.Offset * factor)  
+            layout.HorizontalAlignment = Enum.HorizontalAlignment.Center  
+        end  
+  
+        local slots = {}  
+        for _, child in ipairs(target:GetChildren()) do  
+            if child:IsA("GuiObject") and not child:IsA("UILayout") then  
+                _tableInsert(slots, child)  
+            end  
+        end  
+  
+        if not grid and not layout and #slots > 0 then  
+            _tableSort(slots, function(a, b)  
+                local posA = originalHotbarProps[a] and originalHotbarProps[a].Position or a.Position  
+                local posB = originalHotbarProps[b] and originalHotbarProps[b].Position or b.Position  
+                return (posA.X.Scale * 10000 + posA.X.Offset) < (posB.X.Scale * 10000 + posB.X.Offset)  
+            end)  
+            for _, slot in ipairs(slots) do  
+                if not originalHotbarProps[slot] then  
+                    originalHotbarProps[slot] = {  
+                        Size = slot.Size, Position = slot.Position,  
+                        AnchorPoint = slot.AnchorPoint, ClipsDescendants = slot.ClipsDescendants  
+                    }  
+                end  
+            end  
+            local firstOrigPos = originalHotbarProps[slots[1]].Position  
+            local lastOrigPos = originalHotbarProps[slots[#slots]].Position  
+            local lastOrigSize = originalHotbarProps[slots[#slots]].Size  
+            local totalOrigSpan = (lastOrigPos.X.Offset - firstOrigPos.X.Offset) + lastOrigSize.X.Offset  
+            local totalOrigCenter = firstOrigPos.X.Offset + 0.5 * totalOrigSpan  
+            local newTotalSpan = totalOrigSpan * factor  
+            local newStartOffset = totalOrigCenter - 0.5 * newTotalSpan  
+            for _, slot in ipairs(slots) do  
+                local orig = originalHotbarProps[slot]  
+                local relOffset = orig.Position.X.Offset - firstOrigPos.X.Offset  
+                slot.Size = _UDim2New(orig.Size.X.Scale, orig.Size.X.Offset * factor, orig.Size.Y.Scale, orig.Size.Y.Offset)  
+                slot.Position = _UDim2New(orig.Position.X.Scale, newStartOffset + relOffset * factor, orig.Position.Y.Scale, orig.Position.Y.Offset)  
+            end  
+        elseif layout and not grid then  
+            for _, slot in ipairs(slots) do  
+                if not originalHotbarProps[slot] then  
+                    originalHotbarProps[slot] = {  
+                        Size = slot.Size, Position = slot.Position,  
+                        AnchorPoint = slot.AnchorPoint, ClipsDescendants = slot.ClipsDescendants  
+                    }  
+                end  
+                local orig = originalHotbarProps[slot]  
+                slot.Size = _UDim2New(orig.Size.X.Scale * factor, orig.Size.X.Offset * factor, orig.Size.Y.Scale, orig.Size.Y.Offset)  
+            end  
+        end  
+  
+        for _, slot in ipairs(slots) do  
+            slot.ClipsDescendants = true  
+            for _, desc in ipairs(slot:GetDescendants()) do  
+                if desc:IsA("UIAspectRatioConstraint") then  
+                    if not originalHotbarProps[desc] then  
+                        originalHotbarProps[desc] = { AspectRatio = desc.AspectRatio }  
+                    end  
+                    desc.AspectRatio = originalHotbarProps[desc].AspectRatio * factor  
+                elseif desc:IsA("ImageLabel") or desc:IsA("ImageButton") then  
+                    if not originalHotbarProps[desc] then  
+                        originalHotbarProps[desc] = {  
+                            Size = desc.Size, Position = desc.Position,  
+                            AnchorPoint = desc.AnchorPoint, ScaleType = desc.ScaleType  
+                        }  
+                    end  
+                    desc.ScaleType = Enum.ScaleType.Stretch  
+                    local orig = originalHotbarProps[desc]  
+                    if orig.Size.X.Scale > 0 then  
+                        desc.Size = orig.Size  
+                        desc.Position = orig.Position  
+                    else  
+                        desc.Size = _UDim2New(  
+                            0, slot.AbsoluteSize.X > 0 and slot.AbsoluteSize.X or orig.Size.X.Offset * factor,  
+                            orig.Size.Y.Scale, orig.Size.Y.Offset  
+                        )  
+                    end  
+                end  
+            end  
+        end  
+    end  
+  
+    local function restoreSingleHotbar(hotbar)  
+        if not hotbar then return end  
+        if originalHotbarProps[hotbar] then  
+            hotbar.Size = originalHotbarProps[hotbar].Size  
+            hotbar.Position = originalHotbarProps[hotbar].Position  
+            hotbar.AnchorPoint = originalHotbarProps[hotbar].AnchorPoint  
+            if originalHotbarProps[hotbar].ClipsDescendants ~= nil then  
+                hotbar.ClipsDescendants = originalHotbarProps[hotbar].ClipsDescendants  
+            end  
+            originalHotbarProps[hotbar] = nil  
+        end  
+        local container = hotbar:FindFirstChild("Container")  
+        local target = container or hotbar  
+        local layout = target:FindFirstChildOfClass("UIListLayout")  
+        if layout and originalHotbarProps[layout] then  
+            layout.Padding = originalHotbarProps[layout].Padding  
+            layout.HorizontalAlignment = originalHotbarProps[layout].HorizontalAlignment  
+            originalHotbarProps[layout] = nil  
+        end  
+        local grid = target:FindFirstChildOfClass("UIGridLayout")  
+        if grid and originalHotbarProps[grid] then  
+            grid.CellSize = originalHotbarProps[grid].CellSize  
+            grid.CellPadding = originalHotbarProps[grid].CellPadding  
+            grid.HorizontalAlignment = originalHotbarProps[grid].HorizontalAlignment  
+            originalHotbarProps[grid] = nil  
+        end  
+        for _, child in ipairs(target:GetChildren()) do  
+            if originalHotbarProps[child] then  
+                child.Size = originalHotbarProps[child].Size  
+                child.Position = originalHotbarProps[child].Position  
+                child.AnchorPoint = originalHotbarProps[child].AnchorPoint  
+                if originalHotbarProps[child].ClipsDescendants ~= nil then  
+                    child.ClipsDescendants = originalHotbarProps[child].ClipsDescendants  
+                end  
+                originalHotbarProps[child] = nil  
+            end  
+            for _, desc in ipairs(child:GetDescendants()) do  
+                if desc:IsA("UIAspectRatioConstraint") and originalHotbarProps[desc] then  
+                    desc.AspectRatio = originalHotbarProps[desc].AspectRatio  
+                    originalHotbarProps[desc] = nil  
+                elseif (desc:IsA("ImageLabel") or desc:IsA("ImageButton")) and originalHotbarProps[desc] then  
+                    desc.Size = originalHotbarProps[desc].Size  
+                    desc.Position = originalHotbarProps[desc].Position  
+                    desc.AnchorPoint = originalHotbarProps[desc].AnchorPoint  
+                    desc.ScaleType = originalHotbarProps[desc].ScaleType  
+                    originalHotbarProps[desc] = nil  
+                end  
+            end  
+        end  
+    end  
+  
+    local function updateHotbars()  
+        local factor = getStretchFactor()  
+        local hotbars = findHotbars()  
+        for _, hb in ipairs(hotbars) do  
+            if config.Enabled and config.HotbarEnabled then  
+                stretchSingleHotbar(hb, factor)  
+            else  
+                restoreSingleHotbar(hb)  
+            end  
+        end  
+    end  
+  
+    local function compensateBillboard(bbg)  
+        if not bbg:IsA("BillboardGui") then return end  
+        if not originalBillboardOffsets[bbg] then  
+            originalBillboardOffsets[bbg] = {  
+                StudsOffset = bbg.StudsOffset,  
+                StudsOffsetWorld = bbg.StudsOffsetWorld,  
+                Size = bbg.Size  
+            }  
+        end  
+        local orig = originalBillboardOffsets[bbg]  
+        local compFactor = (config.Enabled and config.Resolution > 0) and (1 / config.Resolution) or 1.0  
+        pcall(function()  
+            bbg.StudsOffset = _V3New(orig.StudsOffset.X, orig.StudsOffset.Y * compFactor, orig.StudsOffset.Z)  
+            bbg.StudsOffsetWorld = _V3New(orig.StudsOffsetWorld.X, orig.StudsOffsetWorld.Y * compFactor, orig.StudsOffsetWorld.Z)  
+            bbg.Size = _UDim2New(orig.Size.X.Scale, orig.Size.X.Offset, orig.Size.Y.Scale * compFactor, _mathFloor(orig.Size.Y.Offset * compFactor))  
+        end)  
+    end  
+  
+    local function restoreBillboard(bbg)  
+        if not bbg:IsA("BillboardGui") then return end  
+        if originalBillboardOffsets[bbg] then  
+            pcall(function()  
+                bbg.StudsOffset = originalBillboardOffsets[bbg].StudsOffset  
+                bbg.StudsOffsetWorld = originalBillboardOffsets[bbg].StudsOffsetWorld  
+                if originalBillboardOffsets[bbg].Size then  
+                    bbg.Size = originalBillboardOffsets[bbg].Size  
+                end  
+            end)  
+            originalBillboardOffsets[bbg] = nil  
+        end  
+    end  
+  
+    local function updateAllBillboards()  
+        local chars = workspace:FindFirstChild("Characters")  
+        if chars then  
+            for _, desc in ipairs(chars:GetDescendants()) do  
+                if desc:IsA("BillboardGui") then  
+                    if config.Enabled and config.BillboardsEnabled then  
+                        compensateBillboard(desc)  
+                    else  
+                        restoreBillboard(desc)  
+                    end  
+                end  
+            end  
+        end  
+        if lp.Character then  
+            for _, desc in ipairs(lp.Character:GetDescendants()) do  
+                if desc:IsA("BillboardGui") then  
+                    if config.Enabled and config.BillboardsEnabled then  
+                        compensateBillboard(desc)  
+                    else  
+                        restoreBillboard(desc)  
+                    end  
+                end  
+            end  
+        end  
+        local pGui = lp:FindFirstChild("PlayerGui")  
+        if pGui then  
+            for _, desc in ipairs(pGui:GetDescendants()) do  
+                if desc:IsA("BillboardGui") then  
+                    if config.Enabled and config.BillboardsEnabled then  
+                        compensateBillboard(desc)  
+                    else  
+                        restoreBillboard(desc)  
+                    end  
+                end  
+            end  
+        end  
+    end  
+  
+    local function syncAll()  
+        updateCamera()  
+        updateTools()  
+        updateHotbars()  
+        updateAllBillboards()  
+    end  
+  
+    local function monitorCharacter(char)  
+        if not char then return end  
+        char.ChildAdded:Connect(function(child)  
+            if child:IsA("Tool") then  
+                task.wait(0.05)  
+                if config.Enabled and config.ToolsEnabled then  
+                    stretchTool(child, getStretchFactor())  
+                end  
+            end  
+        end)  
+        char.ChildRemoved:Connect(function(child)  
+            if child:IsA("Tool") then restoreTool(child) end  
+        end)  
+        local currentTool = char:FindFirstChildOfClass("Tool")  
+        if currentTool and config.Enabled and config.ToolsEnabled then  
+            task.wait(0.05)  
+            stretchTool(currentTool, getStretchFactor())  
+        end  
+    end  
+  
+    local function onCharacter(char)  
+        monitorCharacter(char)  
+        if config.Enabled then  
+            task.wait(0.2)  
+            syncAll()  
+        end  
+    end  
+  
+    if lp.Character then task.spawn(onCharacter, lp.Character) end  
+    registerConnection(lp.CharacterAdded:Connect(onCharacter))  
+  
+    registerConnection(workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()  
+        task.wait(0.05)  
+        if config.Enabled then updateCamera() end  
+    end))  
+  
+    task.spawn(function()  
+        local function watchContainer(container)  
+            if not container then return end  
+            container.ChildAdded:Connect(function(child)  
+                if config.Enabled and config.HotbarEnabled and child:IsA("GuiObject") and not child:IsA("UILayout") then  
+                    task.wait()  
+                    updateHotbars()  
+                end  
+            end)  
+        end  
+        local function scanAndHook()  
+            if config.Enabled and config.HotbarEnabled then updateHotbars() end  
+            local hotbars = findHotbars()  
+            for _, hb in ipairs(hotbars) do  
+                local c = hb:FindFirstChild("Container") or hb  
+                watchContainer(c)  
+            end  
+        end  
+        local playerGui = lp:WaitForChild("PlayerGui", 10)  
+        if playerGui then  
+            scanAndHook()  
+            playerGui.ChildAdded:Connect(function()  
+                task.wait(0.2)  
+                scanAndHook()  
+            end)  
+        end  
+    end)  
+  
+    registerConnection(workspace.DescendantAdded:Connect(function(desc)  
+        if config.Enabled and config.BillboardsEnabled and desc:IsA("BillboardGui") then  
+            task.wait()  
+            compensateBillboard(desc)  
+        end  
+    end))  
+  
+    function module:SetEnabled(val) config.Enabled = val; syncAll() end  
+    function module:GetEnabled() return config.Enabled end  
+    function module:SetResolution(val) config.Resolution = tonumber(val) or 0.75; syncAll() end  
+    function module:GetResolution() return config.Resolution end  
+    function module:SetFOV(val)  
+        config.CustomFOV = tonumber(val) or 80  
+        if config.Enabled and config.ApplyFOV and workspace.CurrentCamera then  
+            workspace.CurrentCamera.FieldOfView = config.CustomFOV  
+        end  
+    end  
+    function module:SetApplyFOV(val)  
+        config.ApplyFOV = val  
+        if config.Enabled and not val and workspace.CurrentCamera then  
+            workspace.CurrentCamera.FieldOfView = originalFOV  
+        elseif config.Enabled and val and workspace.CurrentCamera then  
+            workspace.CurrentCamera.FieldOfView = config.CustomFOV  
+        end  
+    end  
+    function module:SetToolsEnabled(val) config.ToolsEnabled = val; updateTools() end  
+    function module:SetHotbarEnabled(val) config.HotbarEnabled = val; updateHotbars() end  
+    function module:SetBillboardsEnabled(val) config.BillboardsEnabled = val; updateAllBillboards() end  
+  
+    return module  
+end)()  
+  
+local function CreateStretchedMiniToggle(force)  
+    if not force then return end  
+    if stretchedMini then return end  
+    stretchedMini = createFloatingMiniToggle({  
+        Name = "StretchedMiniToggle",  
+        Title = "STR",  
+        DefaultPos = _UDim2New(0, 15, 0.40, 114),  
+        GetState = function() return (StretchedModule:GetEnabled() and true) or false end,  
+        SetState = function(state)  
+            if StretchedModule and StretchedModule.SetEnabled then  
+                StretchedModule:SetEnabled(state)  
+            end  
+        end,  
+    })  
+end  
+  
+local function DestroyStretchedMiniToggle()  
+    if stretchedMini then stretchedMini.Destroy(); stretchedMini = nil end  
+end  
+  
+-- ============================================================  
+-- INVISIBLE CONTROL ROOM MODULE  
+-- ============================================================  
+InvisibleControlRoomModule = (function()  
+    local module = {}  
+    local config = {  
+        Enabled          = false,  
+        Version          = "V1",  
+        RemoveGlobe      = true,  
+        RemoveBeams      = true,  
+        RemoveSpikes     = true,  
+        RemoveDust       = true,  
+        RemoveWindFlares = true,  
+        RemoveScreenTint = true,  
+        BlockRenderSteps = true,  
+        StopRoomAnims    = true,  
+    }  
+  
+    local V2_CONFIG = {  
+        RoomColor        = _C3fromRGB(0, 180, 255),  
+        Transparency     = 0.55,  
+        Material         = Enum.Material.ForceField,  
+        DisableShadows   = true,  
+        RemoveLights     = true,  
+        RemoveParticles  = true  
+    }  
+  
+    local TARGET_CONTROL_IDS = {  
+        ["130002991386896"] = true,  
+        ["135584181153647"] = true,  
+        ["108802825433341"] = true  
+    }  
+  
+    local ROOM_RENDER_STEPS = {  
+        ["Room-Create"]                  = true,  
+        ["Room-Wind"]                    = true,  
+        ["ControlRework-Domain"]         = true,  
+        ["ControlRework-DomainCharge"]   = true,  
+    }  
+  
+    local ROOM_ANIM_NAMES = {  
+        ["RoomBreathing"] = true,  
+        ["RoomOpen"]      = true,  
+        ["RoomPulse"]     = true,  
+    }  
+    local ROOM_ANIM_IDS = {  
+        ["92359776487822"]  = true,  
+        ["110251519497644"] = true,  
+        ["116778721264149"] = true,  
+    }  
+  
+    local hooksInstalled = false  
+    local function installHooks()  
+        if hooksInstalled then return end  
+        hooksInstalled = true  
+  
+        if typeof(hookfunction) == "function" then  
+            local oldBind  
+            oldBind = hookfunction(RunService.BindToRenderStep, newcclosure(function(self, name, priority, callback)  
+                if config.Enabled and config.Version == "V1" and config.BlockRenderSteps and ROOM_RENDER_STEPS[tostring(name)] then  
+                    return  
+                end  
+                return oldBind(self, name, priority, callback)  
+            end))  
+        end  
+  
+        if typeof(hookmetamethod) == "function" then  
+            local oldNamecall  
+            oldNamecall = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)  
+                local method = getnamecallmethod()  
+                if method ~= "BindToRenderStep" then  
+                    return oldNamecall(self, ...)  
+                end  
+                local name = ...  
+                if config.Enabled and config.Version == "V1" and config.BlockRenderSteps and ROOM_RENDER_STEPS[tostring(name)] then  
+                    return  
+                end  
+                return oldNamecall(self, ...)  
+            end))  
+        end  
+    end  
+    pcall(installHooks)  
+  
+    local function cleanLighting()  
+        if not config.Enabled or config.Version ~= "V1" or not config.RemoveScreenTint then return end  
+        if not Lighting then return end  
+        local opeGlobe = Lighting:FindFirstChild("OpeGlobe")  
+        if opeGlobe then  
+            opeGlobe.Enabled = false  
+            pcall(function() opeGlobe:Destroy() end)  
+        end  
+        for _, child in ipairs(Lighting:GetChildren()) do  
+            if child.Name:find("Ope") or child.Name:find("ControlRoom") then  
+                if child:IsA("PostProcessEffect") then  
+                    child.Enabled = false  
+                    pcall(function() child:Destroy() end)  
+                end  
+            end  
+        end  
+    end  
+  
+    if Lighting then  
+        Lighting.ChildAdded:Connect(function(child)  
+            if not config.Enabled or config.Version ~= "V1" or not config.RemoveScreenTint then return end  
+            if child.Name == "OpeGlobe" or child.Name:find("Ope") then  
+                task.defer(function()  
+                    if child and child.Parent then  
+                        if child:IsA("PostProcessEffect") then child.Enabled = false end  
+                        pcall(function() child:Destroy() end)  
+                    end  
+                end)  
+            end  
+        end)  
+    end  
+  
+    local function neutralizeRoomInstance(inst)  
+        if not inst or not config.Enabled or config.Version ~= "V1" then return end  
+        local name = inst.Name  
+  
+        if (name == "Globe" or name:find("Globe") or name == "DomainGlobe") and config.RemoveGlobe then  
+            pcall(function()  
+                if inst:IsA("BasePart") then  
+                    inst.Transparency = 1  
+                    inst.CastShadow = false  
+                    inst.LocalTransparencyModifier = 1  
+                end  
+                for _, desc in ipairs(inst:GetDescendants()) do  
+                    if desc:IsA("Beam") then  
+                        desc.Enabled = false  
+                        desc.Transparency = NumberSequence.new(1)  
+                    elseif desc:IsA("ParticleEmitter") then  
+                        desc.Enabled = false  
+                        desc.Rate = 0  
+                        pcall(function() desc:Clear() end)  
+                    elseif desc:IsA("BasePart") then  
+                        desc.Transparency = 1  
+                        desc.CastShadow = false  
+                        desc.LocalTransparencyModifier = 1  
+                    end  
+                end  
+                inst:Destroy()  
+            end)  
+        end  
+  
+        if (name == "SpikyWind" or name == "GlassSpike" or name == "SpikyRing" or name == "Spiky" or name == "Spiky2") and config.RemoveSpikes then  
+            pcall(function()  
+                if inst:IsA("BasePart") then inst.Transparency = 1 end  
+                for _, desc in ipairs(inst:GetDescendants()) do  
+                    if desc:IsA("ParticleEmitter") then desc.Enabled = false end  
+                    if desc:IsA("BasePart") then desc.Transparency = 1 end  
+                end  
+                inst:Destroy()  
+            end)  
+        end  
+  
+        if (name == "WindFlare" or name == "WindFlare2" or name == "RingWind" or name == "SpikyFlare"  
+            or (name == "Wind" and inst.Parent and inst.Parent.Name:find("Room"))) and config.RemoveWindFlares then  
+            pcall(function()  
+                if inst:IsA("BasePart") then inst.Transparency = 1 end  
+                for _, desc in ipairs(inst:GetDescendants()) do  
+                    if desc:IsA("BasePart") then desc.Transparency = 1 end  
+                    if desc:IsA("SpecialMesh") then desc.Scale = _V3zero end  
+                    if desc:IsA("Beam") then desc.Enabled = false end  
+                end  
+                inst:Destroy()  
+            end)  
+        end  
+  
+        if (name == "DustCloud" or name:find("DustCloud")) and config.RemoveDust then  
+            pcall(function()  
+                if inst:IsA("BasePart") then inst.Transparency = 1 end  
+                for _, desc in ipairs(inst:GetDescendants()) do  
+                    if desc:IsA("ParticleEmitter") then desc.Enabled = false end  
+                    if desc:IsA("BasePart") then desc.Transparency = 1 end  
+                end  
+                inst:Destroy()  
+            end)  
+        end  
+  
+        if inst:IsA("BasePart") and inst.Material == Enum.Material.Neon and inst.BrickColor == BrickColor.new("Bright blue") then  
+            local mesh = inst:FindFirstChildOfClass("SpecialMesh")  
+            if mesh and tostring(mesh.MeshId):find("4206036806") then  
+                pcall(function()  
+                    inst.Transparency = 1  
+                    inst:Destroy()  
+                end)  
+            end  
+        end  
+    end  
+  
+    local TrackedDomes = {}  
+    local v2Connections = {}  
+  
+    local function extractNumericId(assetStr)  
+        if not assetStr then return nil end  
+        return _stringMatch(tostring(assetStr), "%d+")  
+    end  
+  
+    local function isControlComponent(inst)  
+        if not inst then return false end  
+        if inst:IsA("MeshPart") then  
+            local mId = extractNumericId(inst.MeshId)  
+            local tId = extractNumericId(inst.TextureID)  
+            if (mId and TARGET_CONTROL_IDS[mId]) or (tId and TARGET_CONTROL_IDS[tId]) then return true end  
+        elseif inst:IsA("SpecialMesh") then  
+            local mId = extractNumericId(inst.MeshId)  
+            local tId = extractNumericId(inst.TextureId)  
+            if (mId and TARGET_CONTROL_IDS[mId]) or (tId and TARGET_CONTROL_IDS[tId]) then return true end  
+        elseif inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") then  
+            local tId = extractNumericId(inst.Texture)  
+            if tId and TARGET_CONTROL_IDS[tId] then return true end  
+        end  
+        local nameL = inst.Name:lower()  
+        local parentNameL = inst.Parent and inst.Parent.Name:lower() or ""  
+        return _stringFind(nameL, "room") or _stringFind(nameL, "control") or _stringFind(parentNameL, "room")  
+    end  
+  
+    local function applyOldRoomOptimization(inst)  
+        if not inst or not inst.Parent then return end  
+        if not config.Enabled or config.Version ~= "V2" then return end  
+        if not isControlComponent(inst) then return end  
+  
+        if inst:IsA("SurfaceAppearance") then  
+            task.defer(function() pcall(function() inst:Destroy() end) end)  
+            return  
+        end  
+  
+        if V2_CONFIG.RemoveParticles and (inst:IsA("ParticleEmitter") or inst:IsA("Beam") or inst:IsA("Trail") or inst:IsA("Highlight")) then  
+            pcall(function() inst.Enabled = false; inst:Destroy() end)  
+            return  
+        end  
+  
+        if V2_CONFIG.RemoveLights and (inst:IsA("PointLight") or inst:IsA("SpotLight") or inst:IsA("SurfaceLight")) then  
+            pcall(function() inst.Enabled = false; inst:Destroy() end)  
+            return  
+        end  
+  
+        if inst:IsA("MeshPart") then  
+            pcall(function()  
+                inst.TextureID = ""  
+                inst.Material = V2_CONFIG.Material  
+                inst.Color = V2_CONFIG.RoomColor  
+                inst.Transparency = V2_CONFIG.Transparency  
+                if V2_CONFIG.DisableShadows then inst.CastShadow = false end  
+                TrackedDomes[inst] = "MeshPart"  
+            end)  
+        elseif inst:IsA("SpecialMesh") then  
+            pcall(function()  
+                inst.TextureId = ""  
+                local parentPart = inst.Parent  
+                if parentPart and parentPart:IsA("BasePart") then  
+                    parentPart.Material = V2_CONFIG.Material  
+                    parentPart.Color = V2_CONFIG.RoomColor  
+                    parentPart.Transparency = V2_CONFIG.Transparency  
+                    if V2_CONFIG.DisableShadows then parentPart.CastShadow = false end  
+                    TrackedDomes[parentPart] = "BasePart"  
+                end  
+            end)  
+        end  
+    end  
+  
+    local function startV2()  
+        for _, conn in ipairs(v2Connections) do pcall(function() conn:Disconnect() end) end  
+        _tableClear(v2Connections)  
+        _tableClear(TrackedDomes)  
+  
+        for _, desc in ipairs(workspace:GetDescendants()) do  
+            applyOldRoomOptimization(desc)  
+        end  
+  
+        local conn1 = workspace.DescendantAdded:Connect(function(desc)  
+            if config.Enabled and config.Version == "V2" then  
+                task.defer(function() applyOldRoomOptimization(desc) end)  
+            end  
+        end)  
+        _tableInsert(v2Connections, conn1)  
+  
+        local conn2 = task.spawn(function()  
+            while config.Enabled and config.Version == "V2" do  
+                task.wait(0.5)  
+                for part, pType in pairs(TrackedDomes) do  
+                    if part and part.Parent then  
+                        if part.Transparency ~= V2_CONFIG.Transparency then  
+                            pcall(function()  
+                                part.Transparency = V2_CONFIG.Transparency  
+                                part.Color = V2_CONFIG.RoomColor  
+                                part.Material = V2_CONFIG.Material  
+                                if pType == "MeshPart" then part.TextureID = "" end  
+                            end)  
+                        end  
+                    else  
+                        TrackedDomes[part] = nil  
+                    end  
+                end  
+            end  
+        end)  
+        _tableInsert(v2Connections, { Disconnect = function() pcall(function() task.cancel(conn2) end) end })  
+    end  
+  
+    local function stopV2()  
+        for _, conn in ipairs(v2Connections) do pcall(function() conn:Disconnect() end) end  
+        _tableClear(v2Connections)  
+        _tableClear(TrackedDomes)  
+    end  
+  
+    local function hookContainer(container)  
+        if not container then return end  
+        for _, child in ipairs(container:GetChildren()) do  
+            neutralizeRoomInstance(child)  
+        end  
+        container.ChildAdded:Connect(function(child)  
+            if config.Enabled and config.Version == "V1" then  
+                neutralizeRoomInstance(child)  
+            end  
+        end)  
+    end  
+  
+    local worldOrigin = workspace:FindFirstChild("_WorldOrigin")  
+    if worldOrigin then hookContainer(worldOrigin) end  
+  
+    workspace.ChildAdded:Connect(function(child)  
+        if child.Name == "_WorldOrigin" then  
+            worldOrigin = child  
+            hookContainer(worldOrigin)  
+        else  
+            if config.Enabled and config.Version == "V1" then  
+                neutralizeRoomInstance(child)  
+            end  
+        end  
+    end)  
+  
+    local function hookHumanoid(humanoid)  
+        if not humanoid then return end  
+        humanoid.AnimationPlayed:Connect(function(track)  
+            if not config.Enabled or config.Version ~= "V1" or not config.StopRoomAnims then return end  
+            local anim = track.Animation  
+            if not anim then return end  
+            local animName = anim.Name  
+            local animId = tostring(anim.AnimationId or "")  
+            if animName:find("CRRoomOpening") then return end  
+            if ROOM_ANIM_NAMES[animName] then track:Stop(0); return end  
+            for id in pairs(ROOM_ANIM_IDS) do  
+                if animId:find(id) then track:Stop(0); return end  
+            end  
+        end)  
+    end  
+  
+    local function checkChar(char)  
+        if not char then return end  
+        local hum = char:FindFirstChildOfClass("Humanoid")  
+        if hum then hookHumanoid(hum) end  
+        char.ChildAdded:Connect(function(c)  
+            if c:IsA("Humanoid") then hookHumanoid(c)  
+            elseif (c.Name == "WindFlare" or c.Name == "WindFlare2") and config.Enabled and config.Version == "V1" then  
+                neutralizeRoomInstance(c)  
+            end  
+        end)  
+    end  
+  
+    if lp.Character then checkChar(lp.Character) end  
+    registerConnection(lp.CharacterAdded:Connect(checkChar))  
+  
+    local v1Loop = nil  
+    local function startV1Loop()  
+        if v1Loop then return end  
+        v1Loop = task.spawn(function()  
+            while config.Enabled and config.Version == "V1" do  
+                task.wait(0.5)  
+                if config.RemoveScreenTint then cleanLighting() end  
+                if worldOrigin then  
+                    local globe = worldOrigin:FindFirstChild("Globe")  
+                    if globe then neutralizeRoomInstance(globe) end  
+                end  
+            end  
+            v1Loop = nil  
+        end)  
+    end  
+  
+    local function stopV1Loop()  
+        if v1Loop then  
+            pcall(function() task.cancel(v1Loop) end)  
+            v1Loop = nil  
+        end  
+    end  
+  
+    function module:Apply()  
+        if not config.Enabled then  
+            stopV2()  
+            stopV1Loop()  
+            return  
+        end  
+        if config.Version == "V1" then  
+            stopV2()  
+            cleanLighting()  
+            if config.BlockRenderSteps then  
+                for stepName in pairs(ROOM_RENDER_STEPS) do  
+                    pcall(function() RunService:UnbindFromRenderStep(stepName) end)  
+                end  
+            end  
+            if worldOrigin then  
+                for _, c in ipairs(worldOrigin:GetChildren()) do  
+                    neutralizeRoomInstance(c)  
+                end  
+            end  
+            startV1Loop()  
+        elseif config.Version == "V2" then  
+            stopV1Loop()  
+            startV2()  
+        end  
+    end  
+  
+    function module:SetEnabled(val) config.Enabled = (val and true) or false; module:Apply() end  
+    function module:SetVersion(ver)  
+        local vStr = tostring(ver or "V1")  
+        config.Version = vStr:find("V2") and "V2" or "V1"  
+        module:Apply()  
+    end  
+    function module:GetEnabled() return config.Enabled end  
+    function module:GetVersion() return config.Version end  
+    function module:SetRemoveGlobe(val) end  
+    function module:SetRemoveBeams(val) end  
+    function module:SetRemoveSpikes(val) end  
+    function module:SetRemoveDust(val) end  
+    function module:SetRemoveWindFlares(val) end  
+    function module:SetRemoveScreenTint(val) end  
+  
+    return module  
+end)()  
+  
+-- ============================================================  
+-- DRACO CLEANER MODULE  
+-- ============================================================  
+DracoCleanerModule = (function()  
+    local module = {}  
+    local config = {  
+        Enabled          = false,  
+        AuraVisibility   = 15,  
+        OrbesVisibility   = 100,  
+        ShrinkOrbs       = true,  
+        RemoveOrbBlastFX = true,  
+        RemoveScreenBurn = true,  
+        RemoveScreenTint = true,  
+        RemoveAuraBeams  = true,  
+        CleanRoarEffects = false,  
+        CleanStepEffects = false,  
+        MuteAuraSound    = true,  
+    }  
+  
+    local trackedOrbs = setmetatable({}, { __mode = "k" })  
+    local trackedAuras = setmetatable({}, { __mode = "k" })  
+    local originalProps = setmetatable({}, { __mode = "k" })  
+  
+    local function rememberProp(inst, prop, value)  
+        if not originalProps[inst] then originalProps[inst] = {} end  
+        if originalProps[inst][prop] == nil then originalProps[inst][prop] = value end  
+    end  
+    local function getOriginalProp(inst, prop, default)  
+        if originalProps[inst] and originalProps[inst][prop] ~= nil then  
+            return originalProps[inst][prop]  
+        end  
+        return default  
+    end  
+  
+    local isUpdatingOrb = false  
+    local function applyOrbStyle(orb)  
+        if not orb or not orb.Parent or isUpdatingOrb then return end  
+        isUpdatingOrb = true  
+        pcall(function()  
+            rememberProp(orb, "Transparency", orb.Transparency)  
+            rememberProp(orb, "Size", orb.Size)  
+            if not config.Enabled then  
+                orb.Transparency = getOriginalProp(orb, "Transparency", 0)  
+                orb.Size = getOriginalProp(orb, "Size", _V3New(1.5, 1.5, 1.5))  
+                for _, desc in ipairs(orb:GetDescendants()) do  
+                    if desc:IsA("ParticleEmitter") or desc:IsA("Light") then desc.Enabled = true end  
+                end  
+                return  
+            end  
+            local vis = _mathClamp(config.OrbesVisibility, 0, 100)  
+            local alpha = vis / 100  
+            if vis <= 0 then  
+                orb.Transparency = 1  
+                orb.CastShadow = false  
+                for _, desc in ipairs(orb:GetDescendants()) do  
+                    if desc:IsA("ParticleEmitter") then  
+                        desc.Enabled = false  
+                        desc.Rate = 0  
+                        pcall(function() desc:Clear() end)  
+                    elseif desc:IsA("Light") then desc.Enabled = false end  
+                end  
+            else  
+                local targetTransparency = _mathClamp(1 - (alpha * 0.45), 0.0, 0.96)  
+                if vis >= 100 then targetTransparency = 0 end  
+                orb.Transparency = targetTransparency  
+                orb.CastShadow = false  
+                if config.ShrinkOrbs then  
+                    local targetSize = (vis >= 100) and 0.35 or _mathClamp(0.25 + (alpha * 0.45), 0.25, 0.70)  
+                    orb.Size = _V3New(targetSize, targetSize, targetSize)  
+                end  
+                for _, desc in ipairs(orb:GetDescendants()) do  
+                    if desc:IsA("ParticleEmitter") then  
+                        local pName = desc.Name  
+                        local parentName = desc.Parent and desc.Parent.Name or ""  
+                        if pName == "FullGlint" or pName == "Blob" or parentName == "FullEffect" then  
+                            desc.Enabled = (vis > 60)  
+                            if desc.Enabled then  
+                                desc.Rate = _mathClamp(_mathFloor(5 * alpha), 1, 4)  
+                                desc.LightEmission = 0.1  
+                            end  
+                        elseif parentName == "Blast" or parentName == "GainEffect" or pName == "Blast" then  
+                            if config.RemoveOrbBlastFX then  
+                                desc.Enabled = false  
+                                desc.Rate = 0  
+                            else  
+                                desc.Enabled = true  
+                                desc.Rate = _mathClamp(_mathFloor(6 * alpha), 1, 5)  
+                            end  
+                        elseif pName == "Flame" or pName == "Ember" or parentName == "Normal" then  
+                            desc.Enabled = true  
+                            rememberProp(desc, "Rate", desc.Rate)  
+                            local origRate = getOriginalProp(desc, "Rate", 25)  
+                            desc.Rate = _mathClamp(_mathFloor(origRate * alpha * 0.35), 1, 8)  
+                            desc.LightEmission = _mathClamp(alpha * 0.25, 0.05, 0.30)  
+                        else  
+                            desc.Enabled = (vis > 40)  
+                        end  
+                    elseif desc:IsA("Light") then  
+                        desc.Brightness = _mathClamp(alpha * 0.5, 0.1, 1.0)  
+                    end  
+                end  
+            end  
+        end)  
+        isUpdatingOrb = false  
+    end  
+  
+    local function registerDracorb(orb)  
+        if not orb or trackedOrbs[orb] then return end  
+        trackedOrbs[orb] = true  
+        applyOrbStyle(orb)  
+        orb:GetPropertyChangedSignal("Transparency"):Connect(function()  
+            if not isUpdatingOrb and config.Enabled then applyOrbStyle(orb) end  
+        end)  
+        orb:GetPropertyChangedSignal("Size"):Connect(function()  
+            if not isUpdatingOrb and config.Enabled and config.ShrinkOrbs then applyOrbStyle(orb) end  
+        end)  
+        orb.DescendantAdded:Connect(function(desc)  
+            if config.Enabled then task.delay(0.05, function() applyOrbStyle(orb) end) end  
+        end)  
+    end  
+  
+    local function applyAuraStyle(inst)  
+        if not inst or not inst.Parent then return end  
+        pcall(function()  
+            if not config.Enabled then return end  
+            local vis = _mathClamp(config.AuraVisibility, 0, 100)  
+            local alpha = vis / 100  
+            local isFullInvisible = (vis <= 0)  
+            for _, desc in ipairs(inst:GetDescendants()) do  
+                if desc:IsA("Beam") then  
+                    if isFullInvisible or config.RemoveAuraBeams then  
+                        desc.Enabled = false  
+                    else  
+                        desc.Enabled = true  
+                        desc.Width0 = _mathMax(0.1, desc.Width0 * alpha * 0.35)  
+                        desc.Width1 = _mathMax(0.1, desc.Width1 * alpha * 0.35)  
+                        desc.Transparency = NumberSequence.new(_mathClamp(1 - (alpha * 0.40), 0.65, 0.98))  
+                    end  
+                elseif desc:IsA("ParticleEmitter") then  
+                    if isFullInvisible then  
+                        desc.Enabled = false  
+                        desc.Rate = 0  
+                        pcall(function() desc:Clear() end)  
+                    else  
+                        rememberProp(desc, "Rate", desc.Rate)  
+                        local origRate = getOriginalProp(desc, "Rate", 20)  
+                        desc.Rate = _mathClamp(_mathFloor(origRate * alpha * 0.25), 1, 6)  
+                        desc.LightEmission = _mathClamp(alpha * 0.2, 0.05, 0.25)  
+                    end  
+                elseif desc:IsA("BasePart") then  
+                    if isFullInvisible then  
+                        desc.Transparency = 1  
+                        desc.CastShadow = false  
+                    else  
+                        desc.Transparency = _mathClamp(1 - (alpha * 0.35), 0.75, 0.98)  
+                        desc.CastShadow = false  
+                    end  
+                elseif desc:IsA("Light") then  
+                    if isFullInvisible then desc.Enabled = false  
+                    else desc.Brightness = _mathClamp(alpha * 0.5, 0.1, 1.2) end  
+                elseif desc:IsA("Sound") then  
+                    if desc.SoundId:find("18605584930") or desc.Name:find("Burn") or desc.Name:find("Aura") then  
+                        if config.MuteAuraSound or isFullInvisible then desc.Volume = 0  
+                        else desc.Volume = _mathClamp(desc.Volume * (alpha * 0.4), 0.2, 1.2) end  
+                    end  
+                end  
+            end  
+            if inst:IsA("BasePart") then  
+                if isFullInvisible then inst.Transparency = 1  
+                else inst.Transparency = _mathClamp(1 - (alpha * 0.35), 0.75, 0.98) end  
+            end  
+        end)  
+    end  
+  
+    local function cleanScreenEffects()  
+        if not config.Enabled then return end  
+        if config.RemoveScreenBurn then  
+            local wo = workspace:FindFirstChild("_WorldOrigin")  
+            if wo then  
+                for _, c in ipairs(wo:GetChildren()) do  
+                    if c.Name == "BurnCameraFocus" or c.Name:find("BurnCamera") then  
+                        pcall(function()  
+                            for _, p in ipairs(c:GetDescendants()) do  
+                                if p:IsA("ParticleEmitter") then p.Enabled = false end  
+                            end  
+                            c:Destroy()  
+                        end)  
+                    end  
+                end  
+            end  
+            local cam = workspace.CurrentCamera  
+            if cam then  
+                for _, c in ipairs(cam:GetChildren()) do  
+                    if c.Name == "BurnCameraFocus" or c.Name:find("BurnCamera") then  
+                        pcall(function() c:Destroy() end)  
+                    end  
+                end  
+            end  
+        end  
+        if config.RemoveScreenTint then  
+            local cam = workspace.CurrentCamera  
+            if cam then  
+                for _, c in ipairs(cam:GetChildren()) do  
+                    if c.Name:find("ScreenColor") or c.Name == "ScreenColor1" or c.Name == "ScreenColor2" or c.Name == "ScreenColor3" then  
+                        pcall(function() c:Destroy() end)  
+                    end  
+                end  
+            end  
+            if Lighting then  
+                for _, c in ipairs(Lighting:GetChildren()) do  
+                    if c:IsA("ColorCorrectionEffect") then  
+                        local tint = c.TintColor  
+                        if tint and _mathFloor(tint.R * 255) == 225 and _mathFloor(tint.G * 255) == 197 then  
+                            pcall(function() c:Destroy() end)  
+                        end  
+                    end  
+                end  
+            end  
+        end  
+    end  
+  
+    local function handleNewInstance(inst)  
+        if not inst then return end  
+        local name = inst.Name  
+        if name == "Dracorb" or name:find("Dracorb") then  
+            registerDracorb(inst)  
+            return  
+        end  
+        if (name == "BurnCameraFocus" or name:find("BurnCamera")) and config.RemoveScreenBurn then  
+            pcall(function()  
+                for _, d in ipairs(inst:GetDescendants()) do  
+                    if d:IsA("ParticleEmitter") then d.Enabled = false end  
+                end  
+                inst:Destroy()  
+            end)  
+            return  
+        end  
+        if (name:find("ScreenColor") or name == "ScreenColor1" or name == "ScreenColor2" or name == "ScreenColor3") and config.RemoveScreenTint then  
+            pcall(function() inst:Destroy() end)  
+            return  
+        end  
+        if name == "CometModel" or name == "FieldModel" or name == "GroundAura" or name == "ThornModel"  
+            or name == "CometField" or name == "ThornField" or name == "RingBeam"  
+            or name == "Aura2" or name == "BaseField" then  
+            trackedAuras[inst] = true  
+            applyAuraStyle(inst)  
+            return  
+        end  
+        if (name == "BuffModel" or name == "DeBuffModel" or name == "RoarModel" or name == "StartImpact" or name == "DespawnImpact")  
+            and config.CleanRoarEffects then  
+            pcall(function()  
+                for _, d in ipairs(inst:GetDescendants()) do  
+                    if d:IsA("Beam") or d:IsA("ParticleEmitter") then d.Enabled = false end  
+                end  
+                inst:Destroy()  
+            end)  
+            return  
+        end  
+        if (name == "MeteorRise" or name == "Impact") and config.CleanStepEffects then  
+            pcall(function()  
+                for _, d in ipairs(inst:GetDescendants()) do  
+                    if d:IsA("ParticleEmitter") then d.Enabled = false end  
+                end  
+                inst:Destroy()  
+            end)  
+            return  
+        end  
+    end  
+  
+    local function hookContainer(container)  
+        if not container then return end  
+        for _, child in ipairs(container:GetChildren()) do handleNewInstance(child) end  
+        container.ChildAdded:Connect(function(child) handleNewInstance(child) end)  
+    end  
+  
+    local worldOrigin = workspace:FindFirstChild("_WorldOrigin")  
+    if worldOrigin then hookContainer(worldOrigin) end  
+  
+    workspace.ChildAdded:Connect(function(child)  
+        if child.Name == "_WorldOrigin" then  
+            worldOrigin = child  
+            hookContainer(worldOrigin)  
+        else  
+            handleNewInstance(child)  
+        end  
+    end)  
+  
+    local cam = workspace.CurrentCamera  
+    if cam then hookContainer(cam) end  
+    workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()  
+        cam = workspace.CurrentCamera  
+        if cam then hookContainer(cam) end  
+    end)  
+  
+    if Lighting then  
+        Lighting.ChildAdded:Connect(function(child)  
+            if config.Enabled and config.RemoveScreenTint and child:IsA("ColorCorrectionEffect") then  
+                local tint = child.TintColor  
+                if tint and _mathFloor(tint.R * 255) == 225 and _mathFloor(tint.G * 255) == 197 then  
+                    pcall(function() child:Destroy() end)  
+                end  
+            end  
+        end)  
+    end  
+  
+    local cleanerLoop = nil  
+    local function startCleanerLoop()  
+        if cleanerLoop then return end  
+        cleanerLoop = task.spawn(function()  
+            while config.Enabled do  
+                task.wait(0.75)  
+                cleanScreenEffects()  
+                for orb in pairs(trackedOrbs) do  
+                    if orb and orb.Parent then applyOrbStyle(orb)  
+                    else trackedOrbs[orb] = nil end  
+                end  
+                for aura in pairs(trackedAuras) do  
+                    if aura and aura.Parent then applyAuraStyle(aura)  
+                    else trackedAuras[aura] = nil end  
+                end  
+            end  
+            cleanerLoop = nil  
+        end)  
+    end  
+  
+    local function stopCleanerLoop()  
+        if cleanerLoop then  
+            pcall(function() task.cancel(cleanerLoop) end)  
+            cleanerLoop = nil  
+        end  
+    end  
+  
+    function module:SetEnabled(val)  
+        config.Enabled = (val and true) or false  
+        if config.Enabled then  
+            cleanScreenEffects()  
+            for orb in pairs(trackedOrbs) do if orb and orb.Parent then applyOrbStyle(orb) end end  
+            for aura in pairs(trackedAuras) do if aura and aura.Parent then applyAuraStyle(aura) end end  
+            startCleanerLoop()  
+        else  
+            stopCleanerLoop()  
+            for orb in pairs(trackedOrbs) do if orb and orb.Parent then applyOrbStyle(orb) end end  
+        end  
+    end  
+  
+    function module:GetEnabled() return config.Enabled end  
+    function module:GetConfig() return config end  
+  
+    return module  
+end)()  
+  
+-- ============================================================  
+-- DASH GLITCH (Skull Guitar)  
+-- ============================================================  
+local DashGlitch = (function()  
+    local module = {}  
+    local enabled = false  
+    local version = "V1"  
+    local cooldown = 1.5  
+    local dashLength = 190  
+    local speedBoost = 350  
+    local airWalkSpeed = 400  
+    local tapButton, tapGui = nil, nil  
+    local v1Active = false  
+    local v2Trigger = false  
+    local autoLoop = nil  
+  
+    local args = { "TAP", _V3New(-1221.487548828125, 69.36107635498047, -566.5001220703125) }  
+  
+    local function updateTapButtonState()  
+        if not tapButton then return end  
+        if version == "V1" then  
+            tapButton.Text = "DASH: " .. (v1Active and "ON" or "OFF")  
+            tapButton.BackgroundColor3 = v1Active and _C3fromRGB(0, 200, 100) or _C3fromRGB(200, 70, 30)  
+        else  
+            tapButton.Text = "TAP"  
+            tapButton.BackgroundColor3 = _C3fromRGB(50, 100, 200)  
+        end  
+    end  
+  
+    local function createTapButton()  
+        if tapGui then return end  
+        local gui = _Instance("ScreenGui")  
+        gui.Name = "SkullGuitarTapGui"  
+        gui.ResetOnSpawn = false  
+        getSafeGuiParent(gui)  
+        tapGui = gui  
+        local btn = _Instance("TextButton", gui)  
+        btn.Size = _UDim2New(0, 60, 0, 34)  
+        btn.Position = _UDim2New(0.02, 0, 0.45, 0)  
+        btn.BackgroundColor3 = _C3fromRGB(50, 100, 200)  
+        btn.TextColor3 = _C3fromRGB(255, 255, 255)  
+        btn.Text = "TAP"  
+        btn.Font = Enum.Font.GothamBold  
+        btn.TextSize = 10  
+        btn.BorderSizePixel = 0  
+        _Instance("UICorner", btn).CornerRadius = UDim.new(0, 8)  
+  
+        local dragging, dragStart, startPos  
+        btn.InputBegan:Connect(function(i)  
+            if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+                dragging = true; dragStart = i.Position; startPos = btn.AbsolutePosition  
+            end  
+        end)  
+        UserInputService.InputChanged:Connect(function(i)  
+            if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then  
+                local delta = i.Position - dragStart  
+                local vp = workspace.CurrentCamera.ViewportSize  
+                btn.Position = _UDim2New(  
+                    0, _mathClamp(startPos.X + delta.X, 0, vp.X - btn.AbsoluteSize.X),  
+                    0, _mathClamp(startPos.Y + delta.Y, 0, vp.Y - btn.AbsoluteSize.Y)  
+                )  
+            end  
+        end)  
+        UserInputService.InputEnded:Connect(function(i)  
+            if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then  
+                dragging = false  
+            end  
+        end)  
+        btn.MouseButton1Click:Connect(function()  
+            if version == "V2" then v2Trigger = true  
+            elseif version == "V1" then v1Active = not v1Active; updateTapButtonState() end  
+        end)  
+        tapButton = btn  
+        updateTapButtonState()  
+    end  
+  
+    local function destroyTapButton()  
+        if tapGui then tapGui:Destroy(); tapGui = nil; tapButton = nil end  
+    end  
+  
+    local function doDashCombo()  
+        local char = lp.Character  
+        if not char then return end  
+        local hrp = char:FindFirstChild("HumanoidRootPart")  
+        local hum = char:FindFirstChildOfClass("Humanoid")  
+        local tool = char:FindFirstChildOfClass("Tool")  
+        if not tool or tool.Name ~= "Skull Guitar" or not hrp or not hum then return end  
+        local remote = tool:FindFirstChild("RemoteEvent")  
+        if not remote then return end  
+        local dir = hrp.CFrame.LookVector  
+        hum.PlatformStand = true  
+        hum:ChangeState(Enum.HumanoidStateType.Physics)  
+        remote:FireServer(_unpack(args))  
+        char:SetAttribute("DashLength", dashLength)  
+        char:SetAttribute("DashLengthAir", dashLength)  
+        hrp.AssemblyLinearVelocity = dir * speedBoost  
+        task.delay(0.2, function()  
+            if char then  
+                char:SetAttribute("DashLength", 1)  
+                char:SetAttribute("DashLengthAir", 1)  
+            end  
+        end)  
+        task.wait(0.25)  
+        if hum then  
+            hum.PlatformStand = false  
+            hum:ChangeState(Enum.HumanoidStateType.GettingUp)  
+        end  
+    end  
+  
+    local function startAuto()  
+        if autoLoop then return end  
+        autoLoop = task.spawn(function()  
+            while enabled and (version == "V1") do  
+                if v1Active then  
+                    local char = lp.Character  
+                    local tool = char and char:FindFirstChildOfClass("Tool")  
+                    if tool and tool.Name == "Skull Guitar" then doDashCombo() end  
+                end  
+                task.wait(cooldown)  
+            end  
+        end)  
+    end  
+  
+    local function stopAuto()  
+        if autoLoop then task.cancel(autoLoop); autoLoop = nil end  
+        local char = lp.Character  
+        if char then  
+            char:SetAttribute("DashLength", 1)  
+            char:SetAttribute("DashLengthAir", 1)  
+            local hum = char:FindFirstChildOfClass("Humanoid")  
+            if hum then hum.PlatformStand = false; hum.WalkSpeed = 16 end  
+        end  
+    end  
+  
+    local function v2Watch()  
+        task.spawn(function()  
+            while enabled and version == "V2" do  
+                if v2Trigger then v2Trigger = false; doDashCombo() end  
+                task.wait(0.05)  
+            end  
+        end)  
+    end  
+  
+    local steppedConn = nil  
+    local function updateSteppedHook()  
+        if steppedConn then steppedConn:Disconnect(); steppedConn = nil end  
+        if enabled and version == "V1" then  
+            steppedConn = RunService.Stepped:Connect(function()  
+                local char = lp.Character  
+                local hum = char and char:FindFirstChildOfClass("Humanoid")  
+                local tool = char and char:FindFirstChildOfClass("Tool")  
+                if hum and tool and tool.Name == "Skull Guitar" then  
+                    if hum.FloorMaterial == Enum.Material.Air then  
+                        hum.WalkSpeed = airWalkSpeed  
+                    else  
+                        hum.WalkSpeed = 16  
+                        hum.PlatformStand = false  
+                    end  
+                elseif hum then  
+                    hum.WalkSpeed = 16  
+                    hum.PlatformStand = false  
+                end  
+            end)  
+        end  
+    end  
+  
+    function module:SetEnabled(state)  
+        if state == enabled then return end  
+        enabled = state  
+        updateSteppedHook()  
+        if state then  
+            if version == "V1" then  
+                v1Active = false  
+                createTapButton()  
+                startAuto()  
+            elseif version == "V2" then  
+                createTapButton()  
+                v2Watch()  
+            end  
+        else  
+            stopAuto()  
+            destroyTapButton()  
+            v2Trigger = false  
+            v1Active = false  
+        end  
+    end  
+  
+    function module:SetVersion(v)  
+        if v == version then return end  
+        local wasEnabled = enabled  
+        if wasEnabled then module:SetEnabled(false) end  
+        version = v  
+        if wasEnabled then module:SetEnabled(true) end  
+    end  
+  
+    function module:SetCooldown(v) cooldown = v end  
+    function module:SetDashLength(v) dashLength = v end  
+    function module:SetSpeedBoost(v) speedBoost = v end  
+    function module:SetAirWalkSpeed(v) airWalkSpeed = v end  
+  
+    return module  
+end)()  
+  
+-- ============================================================  
+-- MISC : Fonts / NoGfx / FPS  
+-- ============================================================  
+local fontChangerEnabled = false  
+local fontPreset = "GothamSsm"  
+local updatedFonts = {}  
+local fontConn = nil  
+local fontDescendantConn = nil  
+  
+local function applyFontToObject(obj)  
+    if not fontChangerEnabled then return end  
+    if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then  
+        local pName = obj.Parent and obj.Parent.Name or ""  
+        if not pName:find("Hotbar") and not pName:find("Backpack") and obj.Font ~= Enum.Font[fontPreset] then  
+            pcall(function()  
+                obj.Font = Enum.Font[fontPreset]  
+                updatedFonts[obj] = true  
+            end)  
+        end  
+    end  
+end  
+  
+local function disableFonts()  
+    if fontDescendantConn then fontDescendantConn:Disconnect(); fontDescendantConn = nil end  
+    if fontConn then fontConn:Disconnect(); fontConn = nil end  
+    for obj, _ in pairs(updatedFonts) do  
+        pcall(function() if obj and obj.Parent then obj.Font = Enum.Font.SourceSans end end)  
+    end  
+    updatedFonts = {}  
+end  
+  
+local function enableFonts()  
+    disableFonts()  
+    local playerGui = lp:FindFirstChild("PlayerGui")  
+    if playerGui then  
+        for _, obj in ipairs(playerGui:GetDescendants()) do  
+            applyFontToObject(obj)  
+        end  
+        fontDescendantConn = playerGui.DescendantAdded:Connect(applyFontToObject)  
+    end  
+end  
+  
+local noGfxMode = "Off"  
+local noGfxConnections = {}  
+local noGfxModifiedObjects = {}  
+local hotbarIconsOriginals = {}  
+local unlock400FPSEnabled = true  
+local angelV4SkyAuraEnabled = true  
+  
+local function applyFPSCap(target)  
+    if type(setfpscap) == "function" then  
+        pcall(setfpscap, target)  
+    elseif type(set_fps_cap) == "function" then  
+        pcall(set_fps_cap, target)  
+    end  
+end  
+  
+applyFPSCap(400)  
+  
+local originalLightingSettings = { GlobalShadows = Lighting.GlobalShadows }  
+  
+local function applyGraphicOptimizations(enable)  
+    if enable then  
+        if unlock400FPSEnabled then applyFPSCap(400) end  
+        pcall(function() Lighting.GlobalShadows = false end)  
+        pcall(function()  
+            if workspace.Terrain then workspace.Terrain.Decoration = false end  
+        end)  
+        for _, effect in ipairs(Lighting:GetChildren()) do  
+            if effect:IsA("DepthOfFieldEffect") or effect:IsA("SunRaysEffect") or effect:IsA("BlurEffect") then  
+                effect.Enabled = false  
+            elseif effect:IsA("Atmosphere") then  
+                pcall(function() effect.Density = 0 end)  
+            end  
+        end  
+    else  
+        pcall(function() Lighting.GlobalShadows = originalLightingSettings.GlobalShadows end)  
+        pcall(function()  
+            if workspace.Terrain then workspace.Terrain.Decoration = true end  
+        end)  
+        for _, effect in ipairs(Lighting:GetChildren()) do  
+            if effect:IsA("DepthOfFieldEffect") or effect:IsA("SunRaysEffect") or effect:IsA("BlurEffect") then  
+                effect.Enabled = true  
+            end  
+        end  
+    end  
+end  
+  
+local function restoreNoGfx()  
+    for obj, data in pairs(noGfxModifiedObjects) do  
+        pcall(function()  
+            if data.Texture ~= nil then obj.Texture = data.Texture end  
+            if data.Enabled ~= nil then obj.Enabled = data.Enabled end  
+        end)  
+    end  
+    noGfxModifiedObjects = {}  
+    for iconLabel, oldImage in pairs(hotbarIconsOriginals) do  
+        pcall(function() iconLabel.Image = oldImage or "" end)  
+    end  
+    hotbarIconsOriginals = {}  
+    if noGfxConnections.DescendantAdded then  
+        noGfxConnections.DescendantAdded:Disconnect()  
+        noGfxConnections.DescendantAdded = nil  
+    end  
+    if noGfxConnections.HotbarChildAdded then  
+        noGfxConnections.HotbarChildAdded:Disconnect()  
+        noGfxConnections.HotbarChildAdded = nil  
+    end  
+    applyGraphicOptimizations(false)  
+end  
+  
+local function processObject(inst)  
+    local skyFolder = workspace:FindFirstChild("AngelV4_SkyAura_Vortex")  
+    if skyFolder and inst:IsDescendantOf(skyFolder) then return end  
+    local className = inst.ClassName  
+    if className == "Beam" or className == "Trail" then  
+        if not noGfxModifiedObjects[inst] then  
+            noGfxModifiedObjects[inst] = {Texture = inst.Texture}  
+            inst.Texture = "rbxassetid://84308155859778"  
+        end  
+    elseif className == "ParticleEmitter" then  
+        if not noGfxModifiedObjects[inst] then  
+            noGfxModifiedObjects[inst] = {Texture = inst.Texture, Enabled = inst.Enabled}  
+            inst.Texture = ""  
+            inst.Enabled = false  
+        end  
+    end  
+end  
+  
+local function startNoGfxV1()  
+    restoreNoGfx()  
+    applyGraphicOptimizations(true)  
+    task.spawn(function()  
+        local descendants = workspace:GetDescendants()  
+        for i = 1, #descendants do  
+            local inst = descendants[i]  
+            if not inst:IsA("Terrain") and not inst:IsA("Camera") then processObject(inst) end  
+            if i % 100 == 0 then RunService.Heartbeat:Wait() end  
+        end  
+    end)  
+    noGfxConnections.DescendantAdded = workspace.DescendantAdded:Connect(processObject)  
+end  
+  
+local function startNoGfxV2()  
+    restoreNoGfx()  
+    applyGraphicOptimizations(true)  
+    task.spawn(function()  
+        local descendants = workspace:GetDescendants()  
+        for i = 1, #descendants do  
+            local inst = descendants[i]  
+            if not inst:IsA("Terrain") and not inst:IsA("Camera") then processObject(inst) end  
+            if i % 100 == 0 then RunService.Heartbeat:Wait() end  
+        end  
+    end)  
+    noGfxConnections.DescendantAdded = workspace.DescendantAdded:Connect(processObject)  
+    task.spawn(function()  
+        local PlayerGui = lp:WaitForChild("PlayerGui", 10)  
+        if not PlayerGui then return end  
+        local Backpack = PlayerGui:WaitForChild("Backpack", 10)  
+        if not Backpack then return end  
+        local Hotbar = Backpack:WaitForChild("Hotbar", 10)  
+        if not Hotbar then return end  
+        local HotbarContainer = Hotbar:WaitForChild("Container", 10)  
+        if not HotbarContainer then return end  
+        local function updateHotbarIconSilent()  
+            for _, slot in ipairs(HotbarContainer:GetChildren()) do  
+                local iconLabel = slot:FindFirstChild("Icon") or slot:FindFirstChild("Image") or slot:FindFirstChildOfClass("ImageLabel")  
+                if iconLabel and iconLabel:IsA("ImageLabel") then  
+                    if not hotbarIconsOriginals[iconLabel] then  
+                        hotbarIconsOriginals[iconLabel] = iconLabel.Image  
+                    end  
+                    iconLabel.Image = "rbxassetid://84308155859778"  
+                    iconLabel.ImageColor3 = _C3fromRGB(255,255,255)  
+                end  
+            end  
+        end  
+        updateHotbarIconSilent()  
+        noGfxConnections.HotbarChildAdded = HotbarContainer.ChildAdded:Connect(function()  
+            task.defer(updateHotbarIconSilent)  
+        end)  
+    end)  
+end  
+  
+local function stopNoGfx() restoreNoGfx() end  
+  
+local function setNoGfxMode(mode)  
+    if mode == noGfxMode then return end  
+    noGfxMode = mode  
+    stopNoGfx()  
+    if mode == "V1" then startNoGfxV1()  
+    elseif mode == "V2" then startNoGfxV2() end  
+end  
+  
+-- ============================================================  
+-- ANGEL V4 SKY AURA ENGINE (complété)  
+-- ============================================================  
+local skyAuraFolder = nil  
+local skyAuraNodes = {}  
+local skyAuraAngles = { 0, 120, 240, 60 }  
+local skyAuraConnections = {}  
+local skyAuraEnemyHighlights = {}  
+  
+local function isAngelRace()  
+    local raceData = lp:FindFirstChild("Data") and lp.Data:FindFirstChild("Race")  
+    if raceData and _stringLower(_tostring(raceData.Value)) == "skypiea" then  
+        return true  
+    end  
+    return false  
+end  
+  
+local function checkSkyAuraActive(char)  
+    if not char then return false end  
+    if not isAngelRace() then return false end  
+    if char:GetAttribute("RaceTransformed") == true then return true end  
+    if char:GetAttribute("KneelFX") == true or char:GetAttribute("KneelRange") ~= nil then return true end  
+    if char:GetAttribute("Awakened") == true or char:GetAttribute("RaceAwakened") == true then return true end  
+    for _, child in ipairs(char:GetChildren()) do  
+        local n = _stringLower(child.Name)  
+        if _stringFind(n, "v4") or _stringFind(n, "angelwings") or _stringFind(n, "skyaura") then  
+            return true  
+        end  
+    end  
+    local worldOrigin = workspace:FindFirstChild("_WorldOrigin")  
+    if worldOrigin and (worldOrigin:FindFirstChild("KneelAura") or worldOrigin:FindFirstChild("TrailPart")) then  
+        return true  
+    end  
+    return false  
+end  
+  
+local function createSkyAuraVortex()  
+    pcall(function()  
+        if skyAuraFolder then pcall(function() skyAuraFolder:Destroy() end) end  
+        skyAuraNodes = {}  
+  
+        local folder = _Instance("Folder")  
+        folder.Name = "AngelV4_SkyAura_Vortex"  
+        folder.Parent = workspace  
+        skyAuraFolder = folder  
+  
+        local template = RS:FindFirstChild("FX")  
+            and RS.FX:FindFirstChild("RaceTransformation")  
+            and RS.FX.RaceTransformation:FindFirstChild("Effects")  
+            and RS.FX.RaceTransformation.Effects:FindFirstChild("TrailPart")  
+  
+        local ribbonsConfig = {  
+            { radius = 13.0, heightOffset = 2.5, tiltX = 32, tiltZ = 0, speedMult = 0.95, width = 8.5, outerWidth = 12.0, lifetime = 0.70 },  
+            { radius = 16.5, heightOffset = 0.5, tiltX = -30, tiltZ = 25, speedMult = -1.1, width = 9.5, outerWidth = 14.0, lifetime = 0.65 },  
+            { radius = 14.0, heightOffset = -1.8, tiltX = 24, tiltZ = -30, speedMult = 1.15, width = 8.0, outerWidth = 11.5, lifetime = 0.62 },  
+            { radius = 18.5, heightOffset = 1.0, tiltX = -48, tiltZ = 55, speedMult = -0.85, width = 10.5, outerWidth = 15.0, lifetime = 0.75 },  
+        }  
+  
+        local coreCol = _C3fromRGB(255, 255, 235)  
+        local goldCol = _C3fromRGB(255, 225, 60)  
+        local amberCol = _C3fromRGB(255, 175, 30)  
+  
+        for i, cfg in ipairs(ribbonsConfig) do  
+            local part = template and template:Clone() or _Instance("Part")  
+            part.Name = "SkyAuraPart_" .. i  
+            part.Transparency = 1  
+            part.CanCollide = false  
+            part.CanQuery = false  
+            part.CanTouch = false  
+            part.CastShadow = false  
+            part.Anchored = true  
+            part.Parent = folder  
+  
+            local inner = part:FindFirstChild("Inner")  
+            if inner and inner:IsA("Trail") then  
+                inner.Color = ColorSequence.new({  
+                    ColorSequenceKeypoint.new(0, coreCol),  
+                    ColorSequenceKeypoint.new(0.4, goldCol),  
+                    ColorSequenceKeypoint.new(1, amberCol)  
+                })  
+                inner.Transparency = NumberSequence.new({  
+                    NumberSequenceKeypoint.new(0, 0.0),  
+                    NumberSequenceKeypoint.new(0.7, 0.0),  
+                    NumberSequenceKeypoint.new(1, 0.15)  
+                })  
+                inner.WidthScale = NumberSequence.new(cfg.width)  
+                inner.LightEmission = 1  
+                inner.LightInfluence = 0  
+                inner.Lifetime = cfg.lifetime  
+                inner.MinLength = 0.01  
+            end  
+  
+            local outer = part:FindFirstChild("Outer")  
+            if outer and outer:IsA("Trail") then  
+                outer.Color = ColorSequence.new({  
+                    ColorSequenceKeypoint.new(0, goldCol),  
+                    ColorSequenceKeypoint.new(1, amberCol)  
+                })  
+                outer.Transparency = NumberSequence.new({  
+                    NumberSequenceKeypoint.new(0, 0.05),  
+                    NumberSequenceKeypoint.new(0.7, 0.1),  
+                    NumberSequenceKeypoint.new(1, 0.35)  
+                })  
+                outer.WidthScale = NumberSequence.new(cfg.outerWidth)  
+                outer.LightEmission = 1  
+                outer.LightInfluence = 0  
+                outer.Lifetime = cfg.lifetime  
+                outer.MinLength = 0.01  
+            end  
+  
+            local sparkAtt = _Instance("Attachment", part)  
+            local sparks = _Instance("ParticleEmitter", sparkAtt)  
+            sparks.Name = "Sparks"  
+            sparks.Texture = "rbxassetid://7216848401"  
+            sparks.Color = ColorSequence.new(_C3fromRGB(255, 255, 220))  
+            sparks.Transparency = NumberSequence.new({  
+                NumberSequenceKeypoint.new(0, 0),  
+                NumberSequenceKeypoint.new(1, 1)  
+            })  
+            sparks.Size = NumberSequence.new({  
+                NumberSequenceKeypoint.new(0, 2.4),  
+                NumberSequenceKeypoint.new(1, 0)  
+            })  
+            sparks.Lifetime = NumberRange.new(0.25, 0.45)  
+            sparks.Rate = 75  
+            sparks.Speed = NumberRange.new(8, 20)  
+            sparks.LightEmission = 1  
+  
+            _tableInsert(skyAuraNodes, {  
+                part = part, inner = inner, outer = outer, sparks = sparks, cfg = cfg,  
+            })  
+        end  
+    end)  
+end  
+  
+local function setSkyAuraVisible(visible)  
+    for _, node in ipairs(skyAuraNodes) do  
+        if node.inner then node.inner.Enabled = visible end  
+        if node.outer then node.outer.Enabled = visible end  
+        if node.sparks then node.sparks.Enabled = visible end  
+    end  
+end  
+  
+local function updateSkyAuraPosition(dt)  
+    local char = lp.Character  
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+    if not hrp or #skyAuraNodes == 0 then return end  
+  
+    local hrpCF = hrp.CFrame  
+    local baseSpeed = 820  
+  
+    for i, node in ipairs(skyAuraNodes) do  
+        local cfg = node.cfg  
+        skyAuraAngles[i] = (skyAuraAngles[i] + (baseSpeed * cfg.speedMult) * dt) % 360  
+        local rad = math.rad(skyAuraAngles[i])  
+  
+        local x = _mathCos(rad) * cfg.radius  
+        local z = _mathSin(rad) * cfg.radius  
+        local y = cfg.heightOffset + (_mathSin(rad * 2) * 0.8)  
+  
+        local targetCF = hrpCF  
+            * _CFrameNew(x, y, z)  
+            * CFrame.Angles(math.rad(cfg.tiltX), rad + math.rad(cfg.tiltZ), 0)  
+  
+        node.part.CFrame = targetCF  
+    end  
+end  
+  
+local function updateSkyAuraDamageTargets(active)  
+    if not active or not angelV4SkyAuraEnabled then  
+        for _, hl in pairs(skyAuraEnemyHighlights) do pcall(function() hl:Destroy() end) end  
+        _tableClear(skyAuraEnemyHighlights)  
+        return  
+    end  
+  
+    local char = lp.Character  
+    local hrp = char and char:FindFirstChild("HumanoidRootPart")  
+    if not hrp then return end  
+  
+    local damageRadius = 25  
+    for _, player in ipairs(Players:GetPlayers()) do  
+        if player ~= lp and player.Character then  
+            local enemyChar = player.Character  
+            local enemyHrp = enemyChar:FindFirstChild("HumanoidRootPart")  
+            local enemyHum = enemyChar:FindFirstChildOfClass("Humanoid")  
+            if enemyHrp and enemyHum and enemyHum.Health > 0 then  
+                local dist = (enemyHrp.Position - hrp.Position).Magnitude  
+                if dist <= damageRadius then  
+                    if not skyAuraEnemyHighlights[player] then  
+                        local hl = _Instance("Highlight")  
+                        hl.Name = "SkyAuraHL"  
+                        hl.FillColor = _C3fromRGB(255, 220, 60)  
+                        hl.OutlineColor = _C3fromRGB(255, 255, 255)  
+                        hl.FillTransparency = 0.6  
+                        hl.OutlineTransparency = 0  
+                        hl.Parent = enemyChar  
+                        skyAuraEnemyHighlights[player] = hl  
+                    end  
+                else  
+                    local hl = skyAuraEnemyHighlights[player]  
+                    if hl then  
+                        pcall(function() hl:Destroy() end)  
+                        skyAuraEnemyHighlights[player] = nil  
+                    end  
+                end  
+            end  
+        end  
+    end  
+end  
+  
+local function startSkyAuraLoop()  
+    if skyAuraConnections.loop then return end  
+    skyAuraConnections.loop = task.spawn(function()  
+        while angelV4SkyAuraEnabled do  
+            local char = lp.Character  
+            local active = checkSkyAuraActive(char)  
+            if active then  
+                if not skyAuraFolder or not skyAuraFolder.Parent then  
+                    createSkyAuraVortex()  
+                end  
+                setSkyAuraVisible(true)  
+            else  
+                setSkyAuraVisible(false)  
+            end  
+            updateSkyAuraDamageTargets(active)  
+            task.wait(0.5)  
+        end  
+        skyAuraConnections.loop = nil  
+    end)  
+end  
+  
+local function stopSkyAuraLoop()  
+    if skyAuraConnections.loop then  
+        pcall(function() task.cancel(skyAuraConnections.loop) end)  
+        skyAuraConnections.loop = nil  
+    end  
+    if skyAuraFolder then  
+        pcall(function() skyAuraFolder:Destroy() end)  
+        skyAuraFolder = nil  
+    end  
+    for _, hl in pairs(skyAuraEnemyHighlights) do  
+        pcall(function() hl:Destroy() end)  
+    end  
+    _tableClear(skyAuraEnemyHighlights)  
+end  
+  
+if not skyAuraConnections.render then  
+    skyAuraConnections.render = RunService.RenderStepped:Connect(function(dt)  
+        if angelV4SkyAuraEnabled and skyAuraFolder and #skyAuraNodes > 0 then  
+            updateSkyAuraPosition(dt)  
+        end  
+    end)  
+end  
+  
+registerConnection(lp.CharacterAdded:Connect(function(char)  
+    task.wait(1)  
+    if angelV4SkyAuraEnabled then createSkyAuraVortex() end  
+end))  
+  
+if angelV4SkyAuraEnabled then  
+    createSkyAuraVortex()  
+    startSkyAuraLoop()  
+end  
+  
+_G.AngelV4SkyAura = {  
+    SetEnabled = function(v)  
+        angelV4SkyAuraEnabled = (v and true) or false  
+        if angelV4SkyAuraEnabled then  
+            createSkyAuraVortex()  
+            startSkyAuraLoop()  
+        else  
+            stopSkyAuraLoop()  
+        end  
+    end,  
+    IsEnabled = function() return angelV4SkyAuraEnabled end,  
+}  
+  
+-- ============================================================  
+-- UNLOAD FINAL  
+-- ============================================================  
+_G.NamelessUnloadPrevious = function()  
+    for _, conn in ipairs(_unloadConnections) do  
+        pcall(function() conn:Disconnect() end)  
+    end  
+    _unloadConnections = {}  
+    stopSkyAuraLoop()  
+    stopNoGfx()  
+    StopSpeedHack()  
+    StopFly()  
+    StopNoClip()  
+end  
+  
+-- Init  
+syncNamelessGlobals()  
+  
+if Library and Library.Notify then  
+    pcall(function()  
+        Library:Notify({  
+            Title = "NamelessWare",  
+            Content = "Loaded successfully ✅",  
+            Duration = 3  
+        })  
+    end)  
+end  
+  
+print("[NamelessWare] loaded")  
