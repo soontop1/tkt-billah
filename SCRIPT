@@ -80,23 +80,32 @@ if not isfolder("NamelessConfigs/Fonts") then makefolder("NamelessConfigs/Fonts"
 local Window = Library:CreateWindow({
     Title = 'NAMELESS <font color="#A55FFF">WARE</font>',
     Footer = "Macro - default hotkeys",
-    Icon = "rbxassetid://119681778821452",
+    Icon = "skull",
     NotifySide = "Right",
     ShowCustomCursor = true,
     Center = true,
-    AutoShow = true,
-    ToggleKeybind = Enum.KeyCode.RightControl
+    AutoShow = false,
+    ToggleKeybind = Enum.KeyCode.RightControl,
+    Animations = {
+        ToggleWindow = false,
+        TabSwitch = false,
+        Groupbox = false,
+        Dropdown = false,
+        KeyPicker = false,
+        ColorPicker = false,
+    },
+    TabTransitionTime = 0
 })
 
 local Tabs = {
-    Macro       = Window:AddTab("Macro", "rbxassetid://119681778821452", "Macro - Speed & Key Repeat Tweaks"),
-    SilentAim   = Window:AddTab("Silent Aim", "rbxassetid://10734975692", "Silent Aim - Targets & Accuracy"),
-    SABlacklist = Window:AddTab("SA Blacklist", "rbxassetid://10723415903", "SA Blacklist - Filters & Ignore List"),
-    Glitch      = Window:AddTab("Glitch", "rbxassetid://84630028414530", "Glitch - Physics & Ability Boosts"),
-    Movement    = Window:AddTab("Movement", "rbxassetid://103201682357056", "Player - Speed, Jump & Flight"),
-    Visuals     = Window:AddTab("Visuals", "rbxassetid://10723346959", "Visuals - ESP & Appearance"),
-    Misc        = Window:AddTab("Misc", "rbxassetid://136365218255099", "More - Tools, Performance & Utilities"),
-    Settings    = Window:AddTab("Settings", "rbxassetid://10734950309", "Settings - Profiles, Themes & Menu Controls"),
+    Macro       = Window:AddTab("Macro", "zap", "Macro - Speed & Key Repeat Tweaks"),
+    SilentAim   = Window:AddTab("Silent Aim", "crosshair", "Silent Aim - Targets & Accuracy"),
+    SABlacklist = Window:AddTab("SA Blacklist", "ban", "SA Blacklist - Filters & Ignore List"),
+    Glitch      = Window:AddTab("Glitch", "sparkles", "Glitch - Physics & Ability Boosts"),
+    Movement    = Window:AddTab("Movement", "move", "Player - Speed, Jump & Flight"),
+    Visuals     = Window:AddTab("Visuals", "eye", "Visuals - ESP & Appearance"),
+    Misc        = Window:AddTab("Misc", "wrench", "More - Tools, Performance & Utilities"),
+    Settings    = Window:AddTab("Settings", "settings", "Settings - Profiles, Themes & Menu Controls"),
 }
 
 local Players = cloneref(game:GetService("Players"))
