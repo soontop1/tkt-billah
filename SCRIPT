@@ -68,42 +68,36 @@ local _C3fromHSV   = Color3.fromHSV
 local _UDim2New    = UDim2.new
 local _Instance    = Instance.new
 
-local Library
-if isfile and isfile("NamelessLib/src/son.lua") and readfile then
-    Library = loadstring(readfile("NamelessLib/src/son.lua"))()
-elseif isfile and isfile("src/son.lua") and readfile then
-    Library = loadstring(readfile("src/son.lua"))()
-elseif isfile and isfile("son.lua") and readfile then
-    Library = loadstring(readfile("son.lua"))()
-else
-    Library = loadstring(game:HttpGet("https://pastebin.com/raw/S6BdFb4n"))()
-end
+local repo = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/"
+local Library = loadstring(game:HttpGet(repo .. "Library.lua"))()
+local ThemeManager = loadstring(game:HttpGet(repo .. "addons/ThemeManager.lua"))()
+local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
+local Options = Library.Options
 
 if not isfolder("NamelessConfigs") then makefolder("NamelessConfigs") end
 if not isfolder("NamelessConfigs/Fonts") then makefolder("NamelessConfigs/Fonts") end
 
 local Window = Library:CreateWindow({
     Title = 'NAMELESS <font color="#A55FFF">WARE</font>',
-    SubTitle = "Macro - default hotkeys",
-    Accent = _C3fromRGB(165, 95, 255),
-    LogoUrl = "https://raw.githubusercontent.com/ApparentlyZen/image-namelessWare/main/165abdd521328d77324b02ce8a77e090_1780162334922.webp"
+    Footer = "Macro - default hotkeys",
+    Icon = "rbxassetid://119681778821452",
+    NotifySide = "Right",
+    ShowCustomCursor = true,
+    Center = true,
+    AutoShow = true,
+    ToggleKeybind = Enum.KeyCode.RightControl
 })
 
-Window:AddCategory("Main")
 local Tabs = {
-    Macro       = Window:CreateTab({ Name = "Macro", Icon = "rbxassetid://119681778821452", Subtitle = "Macro - Speed & Key Repeat Tweaks" }),
-    SilentAim   = Window:CreateTab({ Name = "Silent Aim", Icon = "rbxassetid://10734975692", Subtitle = "Silent Aim - Targets & Accuracy" }),
-    SABlacklist = Window:CreateTab({ Name = "SA Blacklist", Icon = "rbxassetid://10723415903", Subtitle = "SA Blacklist - Filters & Ignore List" }),
-    Glitch      = Window:CreateTab({ Name = "Glitch", Icon = "rbxassetid://84630028414530", Subtitle = "Glitch - Physics & Ability Boosts" }),
+    Macro       = Window:AddTab("Macro", "rbxassetid://119681778821452", "Macro - Speed & Key Repeat Tweaks"),
+    SilentAim   = Window:AddTab("Silent Aim", "rbxassetid://10734975692", "Silent Aim - Targets & Accuracy"),
+    SABlacklist = Window:AddTab("SA Blacklist", "rbxassetid://10723415903", "SA Blacklist - Filters & Ignore List"),
+    Glitch      = Window:AddTab("Glitch", "rbxassetid://84630028414530", "Glitch - Physics & Ability Boosts"),
+    Movement    = Window:AddTab("Movement", "rbxassetid://103201682357056", "Player - Speed, Jump & Flight"),
+    Visuals     = Window:AddTab("Visuals", "rbxassetid://10723346959", "Visuals - ESP & Appearance"),
+    Misc        = Window:AddTab("Misc", "rbxassetid://136365218255099", "More - Tools, Performance & Utilities"),
+    Settings    = Window:AddTab("Settings", "rbxassetid://10734950309", "Settings - Profiles, Themes & Menu Controls"),
 }
-
-Window:AddCategory("Player")
-Tabs.Movement   = Window:CreateTab({ Name = "Movement", Icon = "rbxassetid://103201682357056", Subtitle = "Player - Speed, Jump & Flight" })
-Tabs.Visuals    = Window:CreateTab({ Name = "Visuals", Icon = "rbxassetid://10723346959", Subtitle = "Visuals - ESP & Appearance" })
-
-Window:AddCategory("More")
-Tabs.Misc       = Window:CreateTab({ Name = "Misc", Icon = "rbxassetid://136365218255099", Subtitle = "More - Tools, Performance & Utilities" })
-Tabs.Settings   = Window:CreateTab({ Name = "Settings", Icon = "rbxassetid://10734950309", Subtitle = "Settings - Profiles, Themes & Menu Controls" })
 
 local Players = cloneref(game:GetService("Players"))
 local lp = Players.LocalPlayer
@@ -163,15 +157,8 @@ local _isScriptHidden = false
 local function setNamelessHidden(shouldHide)
     _isScriptHidden = shouldHide
 
-    if Window then
-        if Window.ScreenGui then
-            Window.ScreenGui.Enabled = not shouldHide
-        end
-        if shouldHide then
-            if Window.SetVisible then pcall(Window.SetVisible, false) end
-        else
-            if Window.SetVisible then pcall(Window.SetVisible, true) end
-        end
+    if Library and Library.ScreenGui then
+        Library.ScreenGui.Enabled = not shouldHide
     end
 
     if SilentAimModule and SilentAimModule.ScreenGui then
@@ -216,7 +203,7 @@ local function setNamelessHidden(shouldHide)
 
     if not shouldHide and Library and Library.Notify then
         pcall(function()
-            Library:Notify({ Title = "NamelessWare", Content = "UI & features restored!", Duration = 3 })
+            Library:Notify({ Title = "NamelessWare", Description = "UI & features restored!", Time = 3 })
         end)
     end
 end
@@ -313,7 +300,7 @@ local function UnloadAHKsoru()
             end
         end
     end)
-    Library:Notify({ Title = "AHK Soru", Content = "Script disabled & Menu removed!", Duration = 3 })
+    Library:Notify({ Title = "AHK Soru", Description = "Script disabled & Menu removed!", Time = 3 })
 end
 
 local function LoadAHKsoru()
@@ -335,11 +322,11 @@ local function LoadAHKsoru()
         end)
         if success then
             ahk_soru_loaded = true
-            Library:Notify({ Title = "AHK Soru", Content = "Script loaded!", Duration = 3 })
+            Library:Notify({ Title = "AHK Soru", Description = "Script loaded!", Time = 3 })
         else
             ahk_soru_loaded = false
             warn("[Nameless Soru Error]:", err)
-            Library:Notify({ Title = "AHK Soru", Content = tostring(err), Duration = 6 })
+            Library:Notify({ Title = "AHK Soru", Description = tostring(err), Time = 6 })
         end
     end)
 end
@@ -367,7 +354,7 @@ local function UnloadAHKComboScript()
             end
         end
     end)
-    Library:Notify({ Title = "AHK Combo", Content = "Script disabled & Menu removed!", Duration = 3 })
+    Library:Notify({ Title = "AHK Combo", Description = "Script disabled & Menu removed!", Time = 3 })
 end
 
 local function LoadAHKComboScript()
@@ -389,11 +376,11 @@ local function LoadAHKComboScript()
         end)
         if success then
             ahk_combo_script_loaded = true
-            Library:Notify({ Title = "AHK Combo", Content = "Script loaded!", Duration = 3 })
+            Library:Notify({ Title = "AHK Combo", Description = "Script loaded!", Time = 3 })
         else
             ahk_combo_script_loaded = false
             warn("[Nameless Combo Error]:", err)
-            Library:Notify({ Title = "AHK Combo", Content = tostring(err), Duration = 6 })
+            Library:Notify({ Title = "AHK Combo", Description = tostring(err), Time = 6 })
         end
     end)
 end
@@ -5756,48 +5743,48 @@ local DesyncSanguine = (function()
 end)()
 
 local MacroTab = Tabs.Macro
-local MacroLeft = MacroTab:CreateSection("Automation", "rbxassetid://10734950309", "Left")
-MacroLeft:AddToggle({ Name="Enable AHK Soru", Flag="AHKSoru", Default=false, Callback=function(v) if v then LoadAHKsoru() else UnloadAHKsoru() end end })
-MacroLeft:AddToggle({ Name="Enable AHK Combo", Flag="AHKCombo", Default=false, Callback=function(v) if v then LoadAHKComboScript() else UnloadAHKComboScript() end end })
+local MacroLeft = MacroTab:AddGroupbox({ Side = "Left", Name = "Automation", IconName = "zap" })
+MacroLeft:AddToggle("AHKSoru", { Text = "Enable AHK Soru", Default = false, Callback = function(v) if v then LoadAHKsoru() else UnloadAHKsoru() end end })
+MacroLeft:AddToggle("AHKCombo", { Text = "Enable AHK Combo", Default = false, Callback = function(v) if v then LoadAHKComboScript() else UnloadAHKComboScript() end end })
 
-local DesyncSangGroup = MacroTab:CreateSection("Desync Sanguine", "rbxassetid://10709790948", "Left")
-DesyncSangGroup:AddToggle({ Name="Enable Desync Sanguine", Flag="DesyncSangToggle", Default=false, Callback=function(v) DesyncSanguine:SetEnabled(v) end })
+local DesyncSangGroup = MacroTab:AddGroupbox({ Side = "Left", Name = "Desync Sanguine", IconName = "sparkles" })
+DesyncSangGroup:AddToggle("DesyncSangToggle", { Text = "Enable Desync Sanguine", Default = false, Callback = function(v) DesyncSanguine:SetEnabled(v) end })
 
-local SoruGroup = MacroTab:CreateSection("Soru Auto Aim", "rbxassetid://10734975692", "Right")
-SoruGroup:AddToggle({ Name="Enable Soru Auto Aim", Flag="SoruToggle", Default=false, Callback=function(v) SilentAimModule:SetSoruAutoAim(v) end })
-SoruGroup:AddDropdown({ Name="Aim Mode", Flag="SoruAimMode", Options={"360","180","FOV"}, Default="360", Callback=function(v) SilentAimModule:SetSoruAimMode(v) end })
-SoruGroup:AddDropdown({ Name="FOV Type", Flag="SoruFOVType", Options={"V1","V2","Tracker"}, Default="V1", Callback=function(v) SilentAimModule:SetSoruFOVType(v) end })
-SoruGroup:AddDropdown({ Name="Target Priority", Flag="SoruPriority", Options={"Nearest","Low HP","Looking At Me"}, Default="Nearest", Callback=function(v) SilentAimModule:SetSoruPriority(v) end })
-SoruGroup:AddSlider({ Name="FOV Radius", Flag="SoruFOVRadius", Default=100, Min=10, Max=800, Suffix="px", Callback=function(v) SilentAimModule:SetSoruFOVRadius(v) end })
-SoruGroup:AddSlider({ Name="Max Range", Flag="SoruRange", Default=300, Min=50, Max=500, Suffix=" studs", Callback=function(v) SilentAimModule:SetSoruRange(v) end })
-SoruGroup:AddToggle({ Name="Show FOV Circle", Flag="SoruShowFOV", Default=false, Callback=function(v) SilentAimModule:SetSoruShowFOVCircle(v) end })
+local SoruGroup = MacroTab:AddGroupbox({ Side = "Right", Name = "Soru Auto Aim", IconName = "crosshair" })
+SoruGroup:AddToggle("SoruToggle", { Text = "Enable Soru Auto Aim", Default = false, Callback = function(v) SilentAimModule:SetSoruAutoAim(v) end })
+SoruGroup:AddDropdown("SoruAimMode", { Text = "Aim Mode", Values = {"360","180","FOV"}, Default = "360", Callback = function(v) SilentAimModule:SetSoruAimMode(v) end })
+SoruGroup:AddDropdown("SoruFOVType", { Text = "FOV Type", Values = {"V1","V2","Tracker"}, Default = "V1", Callback = function(v) SilentAimModule:SetSoruFOVType(v) end })
+SoruGroup:AddDropdown("SoruPriority", { Text = "Target Priority", Values = {"Nearest","Low HP","Looking At Me"}, Default = "Nearest", Callback = function(v) SilentAimModule:SetSoruPriority(v) end })
+SoruGroup:AddSlider("SoruFOVRadius", { Text = "FOV Radius", Default = 100, Min = 10, Max = 800, Rounding = 0, Suffix = "px", Callback = function(v) SilentAimModule:SetSoruFOVRadius(v) end })
+SoruGroup:AddSlider("SoruRange", { Text = "Max Range", Default = 300, Min = 50, Max = 500, Rounding = 0, Suffix = " studs", Callback = function(v) SilentAimModule:SetSoruRange(v) end })
+SoruGroup:AddToggle("SoruShowFOV", { Text = "Show FOV Circle", Default = false, Callback = function(v) SilentAimModule:SetSoruShowFOVCircle(v) end })
 
 local GlitchTab = Tabs.Glitch
 
-local SanguineGroup = GlitchTab:CreateSection("Sanguine Z Extender", "rbxassetid://10709790948", "Left")
-SanguineGroup:AddToggle({ Name="Enable Sanguine Extender", Flag="SanguineToggle", Default=false, Callback=function(v) Extenders.Sanguine.Enabled=v; multiEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
-SanguineGroup:AddSlider({ Name="Distance", Flag="SanguineDistance", Default=120, Min=20, Max=1000, Suffix=" studs", Callback=function(v) Extenders.Sanguine.Distance=v; multiDistance=v end })
+local SanguineGroup = GlitchTab:AddGroupbox({ Side = "Left", Name = "Sanguine Z Extender", IconName = "zap" })
+SanguineGroup:AddToggle("SanguineToggle", { Text = "Enable Sanguine Extender", Default = false, Callback = function(v) Extenders.Sanguine.Enabled=v; multiEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
+SanguineGroup:AddSlider("SanguineDistance", { Text = "Distance", Default = 120, Min = 20, Max = 1000, Rounding = 0, Suffix = " studs", Callback = function(v) Extenders.Sanguine.Distance=v; multiDistance=v end })
 
-local DTalonGroup = GlitchTab:CreateSection("DTalon Z Extender", "rbxassetid://10709790948", "Left")
-DTalonGroup:AddToggle({ Name="Enable DTalon Extender", Flag="DTalonToggle", Default=false, Callback=function(v) Extenders.DTalon.Enabled=v; dtalonEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
-DTalonGroup:AddSlider({ Name="Distance", Flag="DTalonDistance", Default=120, Min=20, Max=1000, Suffix=" studs", Callback=function(v) Extenders.DTalon.Distance=v; dtalonDistance=v end })
+local DTalonGroup = GlitchTab:AddGroupbox({ Side = "Left", Name = "DTalon Z Extender", IconName = "zap" })
+DTalonGroup:AddToggle("DTalonToggle", { Text = "Enable DTalon Extender", Default = false, Callback = function(v) Extenders.DTalon.Enabled=v; dtalonEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
+DTalonGroup:AddSlider("DTalonDistance", { Text = "Distance", Default = 120, Min = 20, Max = 1000, Rounding = 0, Suffix = " studs", Callback = function(v) Extenders.DTalon.Distance=v; dtalonDistance=v end })
 
-local DiamondGroup = GlitchTab:CreateSection("Diamond Extender", "rbxassetid://10709790948", "Right")
-DiamondGroup:AddToggle({ Name="Enable Diamond Extender", Flag="DiamondToggle", Default=false, Callback=function(v) Extenders.Diamond.Enabled=v; diamondEnabled=v; if not v then cancelActiveBoost() end end })
-DiamondGroup:AddSlider({ Name="Distance", Flag="DiamondDistance", Default=120, Min=20, Max=1000, Suffix=" studs", Callback=function(v) Extenders.Diamond.Distance=v; diamondDistance=v end })
+local DiamondGroup = GlitchTab:AddGroupbox({ Side = "Right", Name = "Diamond Extender", IconName = "zap" })
+DiamondGroup:AddToggle("DiamondToggle", { Text = "Enable Diamond Extender", Default = false, Callback = function(v) Extenders.Diamond.Enabled=v; diamondEnabled=v; if not v then cancelActiveBoost() end end })
+DiamondGroup:AddSlider("DiamondDistance", { Text = "Distance", Default = 120, Min = 20, Max = 1000, Rounding = 0, Suffix = " studs", Callback = function(v) Extenders.Diamond.Distance=v; diamondDistance=v end })
 
-local EClawGroup = GlitchTab:CreateSection("EClaw X Extender", "rbxassetid://10709790948", "Right")
-EClawGroup:AddToggle({ Name="Enable EClaw Extender", Flag="EClawToggle", Default=false, Callback=function(v) Extenders.EClaw.Enabled=v; eclawEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
-EClawGroup:AddSlider({ Name="Distance", Flag="EClawDistance", Default=120, Min=20, Max=1000, Suffix=" studs", Callback=function(v) Extenders.EClaw.Distance=v; eclawDistance=v end })
+local EClawGroup = GlitchTab:AddGroupbox({ Side = "Right", Name = "EClaw X Extender", IconName = "zap" })
+EClawGroup:AddToggle("EClawToggle", { Text = "Enable EClaw Extender", Default = false, Callback = function(v) Extenders.EClaw.Enabled=v; eclawEnabled=v; if not v then cancelExtension=true; isExtending=false end end })
+EClawGroup:AddSlider("EClawDistance", { Text = "Distance", Default = 120, Min = 20, Max = 1000, Rounding = 0, Suffix = " studs", Callback = function(v) Extenders.EClaw.Distance=v; eclawDistance=v end })
 
 local MoveTab = Tabs.Movement
-local MoveGroup = MoveTab:CreateSection("Player Movement", "rbxassetid://10734950309", "Left")
-MoveGroup:AddToggle({ Name="Bunny Hop", Flag="BunnyHopToggle", Default=false, Callback=function(v) bunnyHopEnabled=v end })
+local MoveGroup = MoveTab:AddGroupbox({ Side = "Left", Name = "Player Movement", IconName = "move" })
+MoveGroup:AddToggle("BunnyHopToggle", { Text = "Bunny Hop", Default = false, Callback = function(v) bunnyHopEnabled=v end })
 
-local SuperJumpGroup = MoveTab:CreateSection("Super Jump", "rbxassetid://10734950309", "Left")
-SuperJumpGroup:AddToggle({ Name="Enable Super Jump", Flag="SuperJumpToggle", Default=false, Callback=function(v) superJumpEnabled=v; updateSuperJumpState(); if not v then resetSuperJumpToNormal(); if superJumpButton then destroySuperJumpButton() end end end })
-SuperJumpGroup:AddDropdown({ Name="Super Jump Mode", Flag="SuperJumpMode", Options={"V1","V2","V3"}, Default="V1", Callback=function(v) superJumpMode=v; updateSuperJumpState() end })
-SuperJumpGroup:AddSlider({ Name="Jump Power", Flag="SuperJumpPower", Default=150, Min=50, Max=500, Callback=function(v) superJumpPower=v; if superJumpEnabled and superJumpMode=="V1" then applySuperJumpV1() end end })
+local SuperJumpGroup = MoveTab:AddGroupbox({ Side = "Left", Name = "Super Jump", IconName = "move" })
+SuperJumpGroup:AddToggle("SuperJumpToggle", { Text = "Enable Super Jump", Default = false, Callback = function(v) superJumpEnabled=v; updateSuperJumpState(); if not v then resetSuperJumpToNormal(); if superJumpButton then destroySuperJumpButton() end end end })
+SuperJumpGroup:AddDropdown("SuperJumpMode", { Text = "Super Jump Mode", Values = {"V1","V2","V3"}, Default = "V1", Callback = function(v) superJumpMode=v; updateSuperJumpState() end })
+SuperJumpGroup:AddSlider("SuperJumpPower", { Text = "Jump Power", Default = 150, Min = 50, Max = 500, Rounding = 0, Callback = function(v) superJumpPower=v; if superJumpEnabled and superJumpMode=="V1" then applySuperJumpV1() end end })
 
 local dashLengthAttrConn = nil
 local dashLengthCharAddedConn = nil
@@ -5815,8 +5802,8 @@ local function applyDashLengthToChar(char)
     end)
 end
 
-local DashLengthGroup = MoveTab:CreateSection("Dash Length", "rbxassetid://10734950309", "Right")
-DashLengthGroup:AddToggle({ Name="Enable Dash Length", Flag="DashToggle", Default=false, Callback=function(v)
+local DashLengthGroup = MoveTab:AddGroupbox({ Side = "Right", Name = "Dash Length", IconName = "move" })
+DashLengthGroup:AddToggle("DashToggle", { Text = "Enable Dash Length", Default = false, Callback = function(v)
     dashLengthEnabled = v
     if v then
         if dashLengthConnection then pcall(function() task.cancel(dashLengthConnection) end); dashLengthConnection = nil end
@@ -5834,7 +5821,7 @@ DashLengthGroup:AddToggle({ Name="Enable Dash Length", Flag="DashToggle", Defaul
         if lp.Character then lp.Character:SetAttribute("DashLength", 1); lp.Character:SetAttribute("DashLengthAir", 1) end
     end
 end })
-DashLengthGroup:AddSlider({ Name="Dash Distance", Flag="DashLengthValue", Default=1, Min=1, Max=300, Callback=function(v)
+DashLengthGroup:AddSlider("DashLengthValue", { Text = "Dash Distance", Default = 1, Min = 1, Max = 300, Rounding = 0, Callback = function(v)
     dashLengthValue = v
     if dashLengthEnabled and lp.Character then
         lp.Character:SetAttribute("DashLength", dashLengthValue)
@@ -5842,8 +5829,8 @@ DashLengthGroup:AddSlider({ Name="Dash Distance", Flag="DashLengthValue", Defaul
     end
 end })
 
-local SpeedGroup = MoveTab:CreateSection("Speed Hack", "rbxassetid://10734950309", "Left")
-SpeedGroup:AddToggle({ Name="Enable Speed Hack", Flag="SpeedHackToggle", Default=false, Callback=function(v)
+local SpeedGroup = MoveTab:AddGroupbox({ Side = "Left", Name = "Speed Hack", IconName = "move" })
+SpeedGroup:AddToggle("SpeedHackToggle", { Text = "Enable Speed Hack", Default = false, Callback = function(v)
     v = (v and true) or false
     speedSettings.speedActive = v
     if v then
@@ -5855,11 +5842,11 @@ SpeedGroup:AddToggle({ Name="Enable Speed Hack", Flag="SpeedHackToggle", Default
         DestroySpeedMiniToggle()
     end
 end })
-SpeedGroup:AddDropdown({ Name="Speed Mode", Flag="SpeedMode", Options={"WalkSpeed","CFrame","Velocity","TP-Flash","AnimSpeed"}, Default="WalkSpeed", Callback=function(v) speedSettings.mode=v end })
-SpeedGroup:AddSlider({ Name="Speed Value", Flag="SpeedHackValue", Default=50, Min=16, Max=500, Callback=function(v) speedSettings.speedValue=v end })
+SpeedGroup:AddDropdown("SpeedMode", { Text = "Speed Mode", Values = {"WalkSpeed","CFrame","Velocity","TP-Flash","AnimSpeed"}, Default = "WalkSpeed", Callback = function(v) speedSettings.mode=v end })
+SpeedGroup:AddSlider("SpeedHackValue", { Text = "Speed Value", Default = 50, Min = 16, Max = 500, Rounding = 0, Callback = function(v) speedSettings.speedValue=v end })
 
-local FlyGroup = MoveTab:CreateSection("Fly", "rbxassetid://10734950309", "Right")
-FlyGroup:AddToggle({ Name="Toggle Fly", Flag="FlyToggle", Default=false, Keybind="R", Callback=function(v)
+local FlyGroup = MoveTab:AddGroupbox({ Side = "Right", Name = "Fly", IconName = "move" })
+local FlyToggle = FlyGroup:AddToggle("FlyToggle", { Text = "Toggle Fly", Default = false, Callback = function(v)
     v = (v and true) or false
     flySettings.flyActive = v
     if v then
@@ -5871,28 +5858,29 @@ FlyGroup:AddToggle({ Name="Toggle Fly", Flag="FlyToggle", Default=false, Keybind
         DestroyFlyMiniToggle()
     end
 end })
-FlyGroup:AddDropdown({ Name="Fly Mode", Flag="FlyMode", Options={"CFrame","Velocity","Swim","TP-Fast","Float","Tween"}, Default="CFrame", Callback=function(v) flySettings.mode=v; if flySettings.flyActive then StopFly(); StartFly() end end })
-FlyGroup:AddSlider({ Name="Speed", Flag="FlySpeed", Default=50, Min=10, Max=500, Callback=function(v) flySettings.speed=v end })
-FlyGroup:AddToggle({ Name="NoClip", Flag="NoClipToggle", Default=false, Callback=function(v) flySettings.noclipActive=v; if v then StartNoClip() else StopNoClip() end end })
+FlyToggle:AddKeyPicker("FlyToggleKeybind", { Default = "R", Mode = "Toggle", SyncToggleState = true, Text = "Toggle Fly" })
+FlyGroup:AddDropdown("FlyMode", { Text = "Fly Mode", Values = {"CFrame","Velocity","Swim","TP-Fast","Float","Tween"}, Default = "CFrame", Callback = function(v) flySettings.mode=v; if flySettings.flyActive then StopFly(); StartFly() end end })
+FlyGroup:AddSlider("FlySpeed", { Text = "Speed", Default = 50, Min = 10, Max = 500, Rounding = 0, Callback = function(v) flySettings.speed=v end })
+FlyGroup:AddToggle("NoClipToggle", { Text = "NoClip", Default = false, Callback = function(v) flySettings.noclipActive=v; if v then StartNoClip() else StopNoClip() end end })
 
-local DashGlitchGroup = MoveTab:CreateSection("Skull Guitar Dash", "rbxassetid://10734950309", "Right")
-DashGlitchGroup:AddToggle({ Name="Enable Dash Glitch", Flag="DashGlitchToggle", Default=false, Callback=function(v) DashGlitch:SetEnabled(v) end })
-DashGlitchGroup:AddDropdown({ Name="Version", Flag="DashGlitchVersion", Options={"V1 (Auto)","V2 (Manual Tap)"}, Default="V1 (Auto)", Callback=function(v)
+local DashGlitchGroup = MoveTab:AddGroupbox({ Side = "Right", Name = "Skull Guitar Dash", IconName = "move" })
+DashGlitchGroup:AddToggle("DashGlitchToggle", { Text = "Enable Dash Glitch", Default = false, Callback = function(v) DashGlitch:SetEnabled(v) end })
+DashGlitchGroup:AddDropdown("DashGlitchVersion", { Text = "Version", Values = {"V1 (Auto)","V2 (Manual Tap)"}, Default = "V1 (Auto)", Callback = function(v)
     local ver = v:match("^(%w+)")
     DashGlitch:SetVersion(ver)
 end })
-DashGlitchGroup:AddSlider({ Name="Cooldown", Flag="DashGlitchCooldown", Default=1.5, Min=0.2, Max=5.0, Decimals=1, Suffix="s", Callback=function(v) DashGlitch:SetCooldown(v) end })
-DashGlitchGroup:AddSlider({ Name="Dash Length", Flag="DashGlitchDashLength", Default=190, Min=10, Max=500, Callback=function(v) DashGlitch:SetDashLength(v) end })
-DashGlitchGroup:AddSlider({ Name="Propulsion", Flag="DashGlitchSpeedBoost", Default=350, Min=50, Max=1000, Callback=function(v) DashGlitch:SetSpeedBoost(v) end })
-DashGlitchGroup:AddSlider({ Name="Air Speed", Flag="DashGlitchAirSpeed", Default=400, Min=50, Max=1000, Callback=function(v) DashGlitch:SetAirWalkSpeed(v) end })
+DashGlitchGroup:AddSlider("DashGlitchCooldown", { Text = "Cooldown", Default = 1.5, Min = 0.2, Max = 5.0, Rounding = 1, Suffix = "s", Callback = function(v) DashGlitch:SetCooldown(v) end })
+DashGlitchGroup:AddSlider("DashGlitchDashLength", { Text = "Dash Length", Default = 190, Min = 10, Max = 500, Rounding = 0, Callback = function(v) DashGlitch:SetDashLength(v) end })
+DashGlitchGroup:AddSlider("DashGlitchSpeedBoost", { Text = "Propulsion", Default = 350, Min = 50, Max = 1000, Rounding = 0, Callback = function(v) DashGlitch:SetSpeedBoost(v) end })
+DashGlitchGroup:AddSlider("DashGlitchAirSpeed", { Text = "Air Speed", Default = 400, Min = 50, Max = 1000, Rounding = 0, Callback = function(v) DashGlitch:SetAirWalkSpeed(v) end })
 
 lp.CharacterAdded:Connect(function(char) if dashLengthEnabled then task.wait(0.1); char:SetAttribute("DashLength", dashLengthValue); char:SetAttribute("DashLengthAir", dashLengthValue) end end)
 
 local VisualsTab = Tabs.Visuals
-local ESPGroup = VisualsTab:CreateSection("ESP Features", "rbxassetid://10723346959", "Left")
-local ESPColorGroup = VisualsTab:CreateSection("ESP Colors", "rbxassetid://10723346959", "Left")
+local ESPGroup = VisualsTab:AddGroupbox({ Side = "Left", Name = "ESP Features", IconName = "eye" })
+local ESPColorGroup = VisualsTab:AddGroupbox({ Side = "Left", Name = "ESP Colors", IconName = "palette" })
 
-ESPGroup:AddToggle({ Name="Enable ESP", Flag="ESPToggle", Default=false, Callback=function(v)
+ESPGroup:AddToggle("ESPToggle", { Text = "Enable ESP", Default = false, Callback = function(v)
     v = (v and true) or false
     if ESPModule and ESPModule.SetESPEnabled then
         ESPModule:SetESPEnabled(v)
@@ -5904,35 +5892,33 @@ ESPGroup:AddToggle({ Name="Enable ESP", Flag="ESPToggle", Default=false, Callbac
         DestroyESPMiniToggle()
     end
 end })
-ESPGroup:AddToggle({ Name="Show 2D Box", Flag="ShowBox", Default=true, Callback=function(v) ESPModule:SetShowBox(v) end })
-ESPGroup:AddDropdown({ Name="Box Style", Flag="BoxStyle", Options={"Corner","Full"}, Default="Corner", Callback=function(v) ESPModule:SetBoxType(v) end })
-ESPGroup:AddToggle({ Name="Show Skeleton", Flag="ShowSkeleton", Default=true, Callback=function(v) ESPModule:SetShowSkeleton(v) end })
-ESPGroup:AddToggle({ Name="Show Health Bar", Flag="ShowHealth", Default=true, Callback=function(v) ESPModule:SetShowHealth(v) end })
-ESPGroup:AddToggle({ Name="Show Username", Flag="ShowName", Default=true, Callback=function(v) ESPModule:SetShowName(v) end })
-ESPGroup:AddToggle({ Name="Show Bounty / Honor", Flag="ShowBounty", Default=true, Callback=function(v) ESPModule:SetShowBounty(v) end })
-ESPGroup:AddToggle({ Name="Show Equipped Tool", Flag="ShowTool", Default=true, Callback=function(v) ESPModule:SetShowTool(v) end })
-ESPGroup:AddToggle({ Name="Show Distance", Flag="ShowDistance", Default=true, Callback=function(v) ESPModule:SetShowDistance(v) end })
-ESPGroup:AddToggle({ Name="Show All Players", Flag="ShowAllPlayers", Default=true, Callback=function(v) ESPModule:SetShowAllPlayers(v) end })
+ESPGroup:AddToggle("ShowBox", { Text = "Show 2D Box", Default = true, Callback = function(v) ESPModule:SetShowBox(v) end })
+ESPGroup:AddDropdown("BoxStyle", { Text = "Box Style", Values = {"Corner","Full"}, Default = "Corner", Callback = function(v) ESPModule:SetBoxType(v) end })
+ESPGroup:AddToggle("ShowSkeleton", { Text = "Show Skeleton", Default = true, Callback = function(v) ESPModule:SetShowSkeleton(v) end })
+ESPGroup:AddToggle("ShowHealth", { Text = "Show Health Bar", Default = true, Callback = function(v) ESPModule:SetShowHealth(v) end })
+ESPGroup:AddToggle("ShowName", { Text = "Show Username", Default = true, Callback = function(v) ESPModule:SetShowName(v) end })
+ESPGroup:AddToggle("ShowBounty", { Text = "Show Bounty / Honor", Default = true, Callback = function(v) ESPModule:SetShowBounty(v) end })
+ESPGroup:AddToggle("ShowTool", { Text = "Show Equipped Tool", Default = true, Callback = function(v) ESPModule:SetShowTool(v) end })
+ESPGroup:AddToggle("ShowDistance", { Text = "Show Distance", Default = true, Callback = function(v) ESPModule:SetShowDistance(v) end })
+ESPGroup:AddToggle("ShowAllPlayers", { Text = "Show All Players", Default = true, Callback = function(v) ESPModule:SetShowAllPlayers(v) end })
 
-ESPColorGroup:AddColorPicker({ Name="Box Color", Flag="ESPBoxColor", Default=_C3fromRGB(165, 95, 255), Callback=function(v) ESPModule:SetBoxColor(v) end })
-ESPColorGroup:AddColorPicker({ Name="Skeleton Color", Flag="ESPSkeletonColor", Default=_C3fromRGB(245, 245, 250), Callback=function(v) ESPModule:SetSkeletonColor(v) end })
-ESPColorGroup:AddColorPicker({ Name="Text Color", Flag="ESPTextColor", Default=_C3fromRGB(245, 245, 250), Callback=function(v) ESPModule:SetTextColor(v) end })
+ESPColorGroup:AddLabel("Box Color"):AddColorPicker("ESPBoxColor", { Title = "Box Color", Default = _C3fromRGB(165, 95, 255), Callback = function(v) ESPModule:SetBoxColor(v) end })
+ESPColorGroup:AddLabel("Skeleton Color"):AddColorPicker("ESPSkeletonColor", { Title = "Skeleton Color", Default = _C3fromRGB(245, 245, 250), Callback = function(v) ESPModule:SetSkeletonColor(v) end })
+ESPColorGroup:AddLabel("Text Color"):AddColorPicker("ESPTextColor", { Title = "Text Color", Default = _C3fromRGB(245, 245, 250), Callback = function(v) ESPModule:SetTextColor(v) end })
 
-local HeadlessGroup = VisualsTab:CreateSection("Fake Headless", "rbxassetid://10723346959", "Right")
-HeadlessGroup:AddDropdown({ Name="Version", Flag="HeadlessVersion", Options={"V1","V2"}, Default="V1", Callback=function(v) fakeHeadlessVersion=v; if fakeHeadlessEnabled then removeFakeHeadless(); applyFakeHeadless() end end })
-HeadlessGroup:AddToggle({ Name="Enable Fake Headless", Flag="HeadlessToggle", Default=false, Callback=function(v) fakeHeadlessEnabled=v; if v then applyFakeHeadless() else removeFakeHeadless() end end })
+local HeadlessGroup = VisualsTab:AddGroupbox({ Side = "Right", Name = "Fake Headless", IconName = "eye" })
+HeadlessGroup:AddDropdown("HeadlessVersion", { Text = "Version", Values = {"V1","V2"}, Default = "V1", Callback = function(v) fakeHeadlessVersion=v; if fakeHeadlessEnabled then removeFakeHeadless(); applyFakeHeadless() end end })
+HeadlessGroup:AddToggle("HeadlessToggle", { Text = "Enable Fake Headless", Default = false, Callback = function(v) fakeHeadlessEnabled=v; if v then applyFakeHeadless() else removeFakeHeadless() end end })
 
-local KorbloxGroup = VisualsTab:CreateSection("Fake Korblox", "rbxassetid://10723346959", "Right")
-KorbloxGroup:AddDropdown({ Name="Version", Flag="KorbloxVersion", Options={"V1","V2"}, Default="V1", Callback=function(v) fakeKorbloxVersion=v; if fakeKorbloxEnabled then removeFakeKorblox(); applyFakeKorblox() end end })
-KorbloxGroup:AddToggle({ Name="Enable Fake Korblox", Flag="KorbloxToggle", Default=false, Callback=function(v) fakeKorbloxEnabled=v; if v then applyFakeKorblox() else removeFakeKorblox() end end })
+local KorbloxGroup = VisualsTab:AddGroupbox({ Side = "Right", Name = "Fake Korblox", IconName = "eye" })
+KorbloxGroup:AddDropdown("KorbloxVersion", { Text = "Version", Values = {"V1","V2"}, Default = "V1", Callback = function(v) fakeKorbloxVersion=v; if fakeKorbloxEnabled then removeFakeKorblox(); applyFakeKorblox() end end })
+KorbloxGroup:AddToggle("KorbloxToggle", { Text = "Enable Fake Korblox", Default = false, Callback = function(v) fakeKorbloxEnabled=v; if v then applyFakeKorblox() else removeFakeKorblox() end end })
 
-local StretchedGroup = VisualsTab:CreateSection("Stretched Screen", "rbxassetid://10723346959", "Right")
+local StretchedGroup = VisualsTab:AddGroupbox({ Side = "Right", Name = "Stretched Screen", IconName = "eye" })
 
-StretchedGroup:AddToggle({
-    Name = "Enable Stretched Screen",
-    Flag = "StretchedToggle",
+local StretchedToggle = StretchedGroup:AddToggle("StretchedToggle", {
+    Text = "Enable Stretched Screen",
     Default = false,
-    Keybind = "F4",
     Callback = function(v)
         v = (v and true) or false
         if StretchedModule and StretchedModule.SetEnabled then
@@ -5946,36 +5932,34 @@ StretchedGroup:AddToggle({
         end
     end
 })
+StretchedToggle:AddKeyPicker("StretchedToggleKeybind", { Default = "F4", Mode = "Toggle", SyncToggleState = true, Text = "Toggle Stretched Screen" })
 
-StretchedGroup:AddSlider({
-    Name = "Stretch Ratio",
-    Flag = "StretchedRatio",
+StretchedGroup:AddSlider("StretchedRatio", {
+    Text = "Stretch Ratio",
     Default = 0.75,
     Min = 0.40,
     Max = 1.20,
-    Decimals = 2,
+    Rounding = 2,
     Suffix = "x",
     Callback = function(v)
         StretchedModule:SetResolution(v)
     end
 })
 
-StretchedGroup:AddToggle({
-    Name = "Custom FOV",
-    Flag = "StretchedApplyFOV",
+StretchedGroup:AddToggle("StretchedApplyFOV", {
+    Text = "Custom FOV",
     Default = true,
     Callback = function(v)
         StretchedModule:SetApplyFOV(v)
     end
 })
 
-StretchedGroup:AddSlider({
-    Name = "Field Of View (FOV)",
-    Flag = "StretchedFOV",
+StretchedGroup:AddSlider("StretchedFOV", {
+    Text = "Field Of View (FOV)",
     Default = 80,
     Min = 60,
     Max = 120,
-    Decimals = 0,
+    Rounding = 0,
     Suffix = "°",
     Callback = function(v)
         StretchedModule:SetFOV(v)
@@ -5983,7 +5967,7 @@ StretchedGroup:AddSlider({
 })
 
 local MiscTab = Tabs.Misc
-local FontChangerGroup = MiscTab:CreateSection("Font Changer", "rbxassetid://10734943777", "Left")
+local FontChangerGroup = MiscTab:AddGroupbox({ Side = "Left", Name = "Font Changer", IconName = "type" })
 local fontList = {}
 for _,v in Enum.Font:GetEnumItems() do _tableInsert(fontList, tostring(v):split(".")[3]) end
 local function getCustomFonts()
@@ -5996,12 +5980,12 @@ local function getCustomFonts()
     end
     return list
 end
-FontChangerGroup:AddDropdown({ Name="Font Style", Flag="FontStyle", Options=fontList, Default="GothamSsm", Callback=function(v) fontPreset=v; if fontChangerEnabled then disableFonts(); enableFonts() end end })
-FontChangerGroup:AddDropdown({ Name="Custom Font (.ttf)", Flag="CustomFontFile", Options=getCustomFonts(), Default="None", Callback=function(val) loadCustomFont(val); if fontChangerEnabled then disableFonts(); enableFonts() end end })
-FontChangerGroup:AddToggle({ Name="Enable Font Changer", Flag="FontChangerToggle", Default=false, Callback=function(v) fontChangerEnabled=v; if v then enableFonts() else disableFonts() end end })
+FontChangerGroup:AddDropdown("FontStyle", { Text = "Font Style", Values = fontList, Default = "GothamSsm", Callback = function(v) fontPreset=v; if fontChangerEnabled then disableFonts(); enableFonts() end end })
+FontChangerGroup:AddDropdown("CustomFontFile", { Text = "Custom Font (.ttf)", Values = getCustomFonts(), Default = "None", Callback = function(val) loadCustomFont(val); if fontChangerEnabled then disableFonts(); enableFonts() end end })
+FontChangerGroup:AddToggle("FontChangerToggle", { Text = "Enable Font Changer", Default = false, Callback = function(v) fontChangerEnabled=v; if v then enableFonts() else disableFonts() end end })
 
-local AntiMoverGroup = MiscTab:CreateSection("Anti Mover", "rbxassetid://10734943777", "Right")
-AntiMoverGroup:AddToggle({ Name="Enable Anti Mover", Flag="AntiMoverToggle", Default=false, Callback=function(v)
+local AntiMoverGroup = MiscTab:AddGroupbox({ Side = "Right", Name = "Anti Mover", IconName = "wrench" })
+AntiMoverGroup:AddToggle("AntiMoverToggle", { Text = "Enable Anti Mover", Default = false, Callback = function(v)
     antiMoverEnabled=v
     if v then
         local function add(char) if not char:FindFirstChild("AntiMover") then _Instance("Folder", char).Name="AntiMover" end end
@@ -6013,7 +5997,7 @@ AntiMoverGroup:AddToggle({ Name="Enable Anti Mover", Flag="AntiMoverToggle", Def
     end
 end })
 
-local UnbreakableGroup = MiscTab:CreateSection("Unbreakable", "rbxassetid://10734943777", "Right")
+local UnbreakableGroup = MiscTab:AddGroupbox({ Side = "Right", Name = "Unbreakable", IconName = "wrench" })
 local unbreakableCharConn = nil
 local unbreakableAttrConn = nil
 
@@ -6028,7 +6012,7 @@ local function applyUnbreakableToChar(char)
     end)
 end
 
-UnbreakableGroup:AddToggle({ Name="Enable Unbreakable", Flag="UnbreakableToggle", Default=false, Callback=function(v)
+UnbreakableGroup:AddToggle("UnbreakableToggle", { Text = "Enable Unbreakable", Default = false, Callback = function(v)
     unbreakableEnabled = v
     if v then
         if unbreakableConnection then pcall(function() task.cancel(unbreakableConnection) end); unbreakableConnection = nil end
@@ -6047,21 +6031,20 @@ UnbreakableGroup:AddToggle({ Name="Enable Unbreakable", Flag="UnbreakableToggle"
     end
 end })
 
-local NoGFXGroup = MiscTab:CreateSection("No GFX & Angel V4", "rbxassetid://10734943777", "Right")
-NoGFXGroup:AddDropdown({ Name="No GFX Mode", Flag="NoGFXMode", Options={"Off","V1","V2"}, Default="Off", Callback=function(v) setNoGfxMode(v) end })
-NoGFXGroup:AddToggle({ Name="Unlock 400 FPS", Flag="Unlock400FPSToggle", Default=true, Callback=function(v)
+local NoGFXGroup = MiscTab:AddGroupbox({ Side = "Right", Name = "No GFX & Angel V4", IconName = "wrench" })
+NoGFXGroup:AddDropdown("NoGFXMode", { Text = "No GFX Mode", Values = {"Off","V1","V2"}, Default = "Off", Callback = function(v) setNoGfxMode(v) end })
+NoGFXGroup:AddToggle("Unlock400FPSToggle", { Text = "Unlock 400 FPS", Default = true, Callback = function(v)
     unlock400FPSEnabled = (v and true) or false
     if unlock400FPSEnabled then applyFPSCap(400) else applyFPSCap(60) end
 end })
-NoGFXGroup:AddToggle({ Name="Angel V4 Sky Aura", Flag="AngelV4SkyAuraToggle", Default=true, Callback=function(v)
+NoGFXGroup:AddToggle("AngelV4SkyAuraToggle", { Text = "Angel V4 Sky Aura", Default = true, Callback = function(v)
     angelV4SkyAuraEnabled = (v and true) or false
 end })
 
-local ControlRoomGroup = MiscTab:CreateSection("Control Room Patch", "rbxassetid://10734943777", "Right")
+local ControlRoomGroup = MiscTab:AddGroupbox({ Side = "Right", Name = "Control Room Patch", IconName = "wrench" })
 
-ControlRoomGroup:AddToggle({
-    Name = "Enable Control Room",
-    Flag = "InvisibleControlRoomToggle",
+ControlRoomGroup:AddToggle("InvisibleControlRoomToggle", {
+    Text = "Enable Control Room",
     Default = false,
     Callback = function(v)
         v = (v and true) or false
@@ -6071,10 +6054,9 @@ ControlRoomGroup:AddToggle({
     end
 })
 
-ControlRoomGroup:AddDropdown({
-    Name = "Version",
-    Flag = "ControlRoomVersion",
-    Options = {"V1 (Invisible)", "V2 (ForceField)"},
+ControlRoomGroup:AddDropdown("ControlRoomVersion", {
+    Text = "Version",
+    Values = {"V1 (Invisible)", "V2 (ForceField)"},
     Default = "V1 (Invisible)",
     Callback = function(v)
         if InvisibleControlRoomModule and InvisibleControlRoomModule.SetVersion then
@@ -6083,11 +6065,10 @@ ControlRoomGroup:AddDropdown({
     end
 })
 
-local DracoCleanerGroup = MiscTab:CreateSection("Draco Cleaner", "rbxassetid://10734943777", "Right")
+local DracoCleanerGroup = MiscTab:AddGroupbox({ Side = "Right", Name = "Draco Cleaner", IconName = "wrench" })
 
-DracoCleanerGroup:AddToggle({
-    Name = "Enable Draco Cleaner",
-    Flag = "DracoCleanerToggle",
+DracoCleanerGroup:AddToggle("DracoCleanerToggle", {
+    Text = "Enable Draco Cleaner",
     Default = false,
     Callback = function(v)
         v = (v and true) or false
@@ -6097,41 +6078,41 @@ DracoCleanerGroup:AddToggle({
     end
 })
 
-local DeleteShipGroup = MiscTab:CreateSection("Delete Ship", "rbxassetid://10734943777", "Left")
-DeleteShipGroup:AddToggle({ Name="Enable Delete Ship", Flag="DeleteShipToggle", Default=false, Callback=function(v)
+local DeleteShipGroup = MiscTab:AddGroupbox({ Side = "Left", Name = "Delete Ship", IconName = "wrench" })
+DeleteShipGroup:AddToggle("DeleteShipToggle", { Text = "Enable Delete Ship", Default = false, Callback = function(v)
     deleteShipActive = v
     if v then startDeleteShipLoop() end
 end })
 
-local WalkOnWaterGroup = MiscTab:CreateSection("Walk on Water", "rbxassetid://10734943777", "Left")
-WalkOnWaterGroup:AddToggle({ Name="Enable Walk on Water", Flag="WalkOnWaterToggle", Default=false, Callback=function(v) WalkOnWaterEnabled = v; if v then startWalkOnWater() else stopWalkOnWater() end end })
+local WalkOnWaterGroup = MiscTab:AddGroupbox({ Side = "Left", Name = "Walk on Water", IconName = "wrench" })
+WalkOnWaterGroup:AddToggle("WalkOnWaterToggle", { Text = "Enable Walk on Water", Default = false, Callback = function(v) WalkOnWaterEnabled = v; if v then startWalkOnWater() else stopWalkOnWater() end end })
 
-local AntiLavaGroup = MiscTab:CreateSection("Anti Lava", "rbxassetid://10734943777", "Left")
-AntiLavaGroup:AddToggle({ Name="Enable Anti Lava", Flag="AntiLavaToggle", Default=false, Callback=function(v)
+local AntiLavaGroup = MiscTab:AddGroupbox({ Side = "Left", Name = "Anti Lava", IconName = "wrench" })
+AntiLavaGroup:AddToggle("AntiLavaToggle", { Text = "Enable Anti Lava", Default = false, Callback = function(v)
     antiLavaActive = v
     if v then startAntiLava() else stopAntiLava() end
 end })
 
 local SA = Tabs.SilentAim
-local MainGroup = SA:CreateSection("Main", "rbxassetid://10734975692", "Left")
-MainGroup:AddToggle({ Name="Player Silent Aim", Flag="EnablePlayerAim", Default=false, Callback=function(v) SilentAimModule:SetPlayerSilentAim(v) end })
-MainGroup:AddToggle({ Name="NPC Silent Aim", Flag="EnableNPCAim", Default=false, Callback=function(v) SilentAimModule:SetNPCSilentAim(v) end })
+local MainGroup = SA:AddGroupbox({ Side = "Left", Name = "Main", IconName = "crosshair" })
+MainGroup:AddToggle("EnablePlayerAim", { Text = "Player Silent Aim", Default = false, Callback = function(v) SilentAimModule:SetPlayerSilentAim(v) end })
+MainGroup:AddToggle("EnableNPCAim", { Text = "NPC Silent Aim", Default = false, Callback = function(v) SilentAimModule:SetNPCSilentAim(v) end })
 
-local TargetGroup = SA:CreateSection("Target Settings", "rbxassetid://10734975692", "Left")
-TargetGroup:AddDropdown({ Name="Aim Angle Mode", Flag="AimModeSelection", Options={"360","180","FOV"}, Default="360", Callback=function(v) SilentAimModule:SetAimMode(v) end })
-TargetGroup:AddDropdown({ Name="Target Priority", Flag="PrioritySelection", Options={"Nearest","Low HP","Looking At Me","Lock Player"}, Default="Nearest", Callback=function(v) SilentAimModule:SetTargetPriority(v) end })
+local TargetGroup = SA:AddGroupbox({ Side = "Left", Name = "Target Settings", IconName = "crosshair" })
+TargetGroup:AddDropdown("AimModeSelection", { Text = "Aim Angle Mode", Values = {"360","180","FOV"}, Default = "360", Callback = function(v) SilentAimModule:SetAimMode(v) end })
+TargetGroup:AddDropdown("PrioritySelection", { Text = "Target Priority", Values = {"Nearest","Low HP","Looking At Me","Lock Player"}, Default = "Nearest", Callback = function(v) SilentAimModule:SetTargetPriority(v) end })
 
-local FOVGroup = SA:CreateSection("FOV Settings", "rbxassetid://10734975692", "Left")
-FOVGroup:AddToggle({ Name="Show FOV Circle", Flag="ShowFOVCircle", Default=true, Callback=function(v) SilentAimModule:SetShowFOVCircle(v) end })
-FOVGroup:AddDropdown({ Name="FOV Mode", Flag="FOVModeSelection", Options={"V1","V2","Tracker"}, Default="V1", Callback=function(v) SilentAimModule:SetFOVMode(v) end })
-FOVGroup:AddSlider({ Name="FOV Radius Size", Flag="FOVRadiusSize", Default=100, Min=10, Max=800, Callback=function(v) SilentAimModule:SetFOVRadius(v) end })
-FOVGroup:AddColorPicker({ Name="FOV Circle Color", Flag="FOVColor", Default=_C3fromRGB(255,0,0), Callback=function(v) SilentAimModule:SetFOVColor(v) end })
+local FOVGroup = SA:AddGroupbox({ Side = "Left", Name = "FOV Settings", IconName = "crosshair" })
+FOVGroup:AddToggle("ShowFOVCircle", { Text = "Show FOV Circle", Default = true, Callback = function(v) SilentAimModule:SetShowFOVCircle(v) end })
+FOVGroup:AddDropdown("FOVModeSelection", { Text = "FOV Mode", Values = {"V1","V2","Tracker"}, Default = "V1", Callback = function(v) SilentAimModule:SetFOVMode(v) end })
+FOVGroup:AddSlider("FOVRadiusSize", { Text = "FOV Radius Size", Default = 100, Min = 10, Max = 800, Rounding = 0, Callback = function(v) SilentAimModule:SetFOVRadius(v) end })
+FOVGroup:AddLabel("FOV Circle Color"):AddColorPicker("FOVColor", { Title = "FOV Circle Color", Default = _C3fromRGB(255,0,0), Callback = function(v) SilentAimModule:SetFOVColor(v) end })
 
-local M1ExtGroup = SA:CreateSection("M1 Extender", "rbxassetid://10734975692", "Right")
-M1ExtGroup:AddToggle({ Name="Enable M1 Extender", Flag="M1ExtenderToggle", Default=false, Callback=function(v) M1Extender:Toggle(v) end })
-M1ExtGroup:AddSlider({ Name="Extender Range", Flag="M1ExtenderRange", Default=50, Min=10, Max=100, Callback=function(v) M1Extender:SetRange(v) end })
+local M1ExtGroup = SA:AddGroupbox({ Side = "Right", Name = "M1 Extender", IconName = "crosshair" })
+M1ExtGroup:AddToggle("M1ExtenderToggle", { Text = "Enable M1 Extender", Default = false, Callback = function(v) M1Extender:Toggle(v) end })
+M1ExtGroup:AddSlider("M1ExtenderRange", { Text = "Extender Range", Default = 50, Min = 10, Max = 100, Rounding = 0, Callback = function(v) M1Extender:SetRange(v) end })
 
-local OptionsGroup = SA:CreateSection("Options", "rbxassetid://10734975692", "Right")
+local OptionsGroup = SA:AddGroupbox({ Side = "Right", Name = "Options", IconName = "crosshair" })
 
 local function getPlayersNames()
     local list = {"None"}
@@ -6143,12 +6124,12 @@ local function getPlayersNames()
     return list
 end
 
-local PlayerDropdown = OptionsGroup:AddDropdown({ Name="Target Player List", Flag="LockPlayerSelect", Options=getPlayersNames(), Default="None", Callback=function(v) SilentAimModule:SetSelectedPlayer(v) end })
+local PlayerDropdown = OptionsGroup:AddDropdown("LockPlayerSelect", { Text = "Target Player List", Values = getPlayersNames(), Default = "None", Callback = function(v) SilentAimModule:SetSelectedPlayer(v) end })
 
 local function refreshPlayerList()
     local list = getPlayersNames()
-    if PlayerDropdown and PlayerDropdown.Refresh then
-        PlayerDropdown:Refresh(list)
+    if PlayerDropdown and PlayerDropdown.SetValues then
+        PlayerDropdown:SetValues(list)
     end
 end
 
@@ -6162,33 +6143,33 @@ Players.PlayerRemoving:Connect(function()
     refreshPlayerList()
 end)
 
-OptionsGroup:AddButton({ Name="Refresh Player List", Callback=refreshPlayerList })
-OptionsGroup:AddSlider({ Name="Max Range", Flag="MaxRange", Default=1000, Min=100, Max=3000, Suffix="m", Callback=function(v) SilentAimModule:SetDistanceLimit(v) end })
-OptionsGroup:AddToggle({ Name="Enable Tracer", Flag="EnableTracer", Default=false, Callback=function(v) SilentAimModule:SetTracerEnabled(v) end })
-OptionsGroup:AddDropdown({ Name="Tracer Color", Flag="TracerColor", Options={"Red","Green","Blue","Yellow","White"}, Default="Red", Callback=function(v) SilentAimModule:SetTracerColor(v) end })
+OptionsGroup:AddButton({ Text = "Refresh Player List", Func = refreshPlayerList })
+OptionsGroup:AddSlider("MaxRange", { Text = "Max Range", Default = 1000, Min = 100, Max = 3000, Rounding = 0, Suffix = "m", Callback = function(v) SilentAimModule:SetDistanceLimit(v) end })
+OptionsGroup:AddToggle("EnableTracer", { Text = "Enable Tracer", Default = false, Callback = function(v) SilentAimModule:SetTracerEnabled(v) end })
+OptionsGroup:AddDropdown("TracerColor", { Text = "Tracer Color", Values = {"Red","Green","Blue","Yellow","White"}, Default = "Red", Callback = function(v) SilentAimModule:SetTracerColor(v) end })
 
 local BLTab = Tabs.SABlacklist
-local BlacklistLeft = BLTab:CreateSection("Blacklist Melee & Fruit", "rbxassetid://10723415903", "Left")
-local BlacklistRight = BLTab:CreateSection("Blacklist Swords & Guns", "rbxassetid://10723415903", "Right")
+local BlacklistLeft = BLTab:AddGroupbox({ Side = "Left", Name = "Blacklist Melee & Fruit", IconName = "ban" })
+local BlacklistRight = BLTab:AddGroupbox({ Side = "Right", Name = "Blacklist Swords & Guns", IconName = "ban" })
 
-BlacklistLeft:AddSubHeader("Melees", "rbxassetid://10723415903")
+BlacklistLeft:AddLabel("Melees")
 for _,key in ipairs({"Z","X","C"}) do
-    BlacklistLeft:AddToggle({ Name="Melee: Blacklist "..key, Flag="B_Melee_"..key, Default=false, Callback=function(v) SilentAimModule:SetBlacklistKey("Melee", key, v) end })
+    BlacklistLeft:AddToggle("B_Melee_"..key, { Text = "Melee: Blacklist "..key, Default = false, Callback = function(v) SilentAimModule:SetBlacklistKey("Melee", key, v) end })
 end
 
-BlacklistLeft:AddSubHeader("Fruits", "rbxassetid://10723415903")
+BlacklistLeft:AddLabel("Fruits")
 for _,key in ipairs({"Z","X","C","V","F","TAP"}) do
-    BlacklistLeft:AddToggle({ Name="Fruit: Blacklist "..key, Flag="B_Fruit_"..key, Default=false, Callback=function(v) SilentAimModule:SetBlacklistKey("Fruit", key, v) end })
+    BlacklistLeft:AddToggle("B_Fruit_"..key, { Text = "Fruit: Blacklist "..key, Default = false, Callback = function(v) SilentAimModule:SetBlacklistKey("Fruit", key, v) end })
 end
 
-BlacklistRight:AddSubHeader("Swords", "rbxassetid://10723415903")
+BlacklistRight:AddLabel("Swords")
 for _,key in ipairs({"Z","X"}) do
-    BlacklistRight:AddToggle({ Name="Sword: Blacklist "..key, Flag="B_Sword_"..key, Default=false, Callback=function(v) SilentAimModule:SetBlacklistKey("Sword", key, v) end })
+    BlacklistRight:AddToggle("B_Sword_"..key, { Text = "Sword: Blacklist "..key, Default = false, Callback = function(v) SilentAimModule:SetBlacklistKey("Sword", key, v) end })
 end
 
-BlacklistRight:AddSubHeader("Guns", "rbxassetid://10723415903")
+BlacklistRight:AddLabel("Guns")
 for _,key in ipairs({"Z","X"}) do
-    BlacklistRight:AddToggle({ Name="Gun: Blacklist "..key, Flag="B_Gun_"..key, Default=false, Callback=function(v) SilentAimModule:SetBlacklistKey("Gun", key, v) end })
+    BlacklistRight:AddToggle("B_Gun_"..key, { Text = "Gun: Blacklist "..key, Default = false, Callback = function(v) SilentAimModule:SetBlacklistKey("Gun", key, v) end })
 end
 
 local function closeTheScript()
@@ -6249,31 +6230,105 @@ local function closeTheScript()
 end
 
 local SettingsTab = Tabs.Settings
-if SettingsTab then
-    local SaveManager = Library.SaveManager
-    local ThemeManager = Library.ThemeManager
-    local SettingsManager = Library.SettingsManager
 
-    if SaveManager and SaveManager.BuildConfigSection then
-        local ConfigSec = SettingsTab:CreateSection("Profile Manager", "rbxassetid://10709791437", "Left")
-        SaveManager:BuildConfigSection(ConfigSec)
-        SaveManager:AutoLoad()
-    end
+local MenuGroup = SettingsTab:AddGroupbox({
+    Side = "Left",
+    Name = "Menu Controls",
+    IconName = "wrench",
+})
 
-    if ThemeManager and ThemeManager.BuildThemeSection then
-        local ThemeSec = SettingsTab:CreateSection("Theme Customizer", "rbxassetid://10709791437", "Right")
-        ThemeManager:BuildThemeSection(ThemeSec)
-    end
+MenuGroup:AddToggle("KeybindMenuOpen", {
+    Text = "Open Keybind Menu",
+    Default = Library.KeybindFrame and Library.KeybindFrame.Visible or false,
+    Callback = function(value)
+        Library.KeybindFrame.Visible = value
+    end,
+})
 
-    if SettingsManager and SettingsManager.BuildSettingsSection then
-        local MenuSec = SettingsTab:CreateSection("Menu Controls", "rbxassetid://10734950309", "Left")
-        SettingsManager:BuildSettingsSection(MenuSec)
-    end
-end
+MenuGroup:AddToggle("KeybindMenuVisibilityControl", {
+    Text = "Keybind Menu Visibility",
+    Default = false,
+    Callback = function(value)
+        Library.KeybindMenu:SetVisibilityControl(value)
+    end,
+})
+
+MenuGroup:AddToggle("ShowCustomCursor", {
+    Text = "Custom Cursor",
+    Default = Library.ShowCustomCursor,
+    Callback = function(value)
+        Library.ShowCustomCursor = value
+    end,
+})
+
+MenuGroup:AddToggle("AlwaysOnTop", {
+    Text = "Always On Top",
+    Default = false,
+    Callback = function(value)
+        Window:SetAlwaysOnTop(value)
+    end,
+})
+
+MenuGroup:AddDropdown("NotificationSide", {
+    Text = "Notification Side",
+    Values = {"Left", "Right"},
+    Default = "Right",
+    Callback = function(value)
+        Library:SetNotifySide(value)
+    end,
+})
+
+MenuGroup:AddDropdown("DPIDropdown", {
+    Text = "DPI Scale",
+    Values = {"50%", "75%", "100%", "125%", "150%", "175%", "200%"},
+    Default = "100%",
+    Callback = function(value)
+        value = value:gsub("%%", "")
+        local DPI = tonumber(value)
+        if DPI then Library:SetDPIScale(DPI) end
+    end,
+})
+
+MenuGroup:AddSlider("UICornerSlider", {
+    Text = "Corner Radius",
+    Default = Library.CornerRadius,
+    Min = 0,
+    Max = 20,
+    Rounding = 0,
+    Callback = function(value)
+        Window:SetCornerRadius(value)
+    end,
+})
+
+MenuGroup:AddDivider()
+MenuGroup:AddLabel("Menu bind"):AddKeyPicker("MenuKeybind", { Default = "RightControl", NoUI = true, Text = "Menu keybind" })
+MenuGroup:AddButton({ Text = "Unload", Func = function() closeTheScript() end })
+
+Library.ToggleKeybind = Options.MenuKeybind
+
+ThemeManager:SetLibrary(Library)
+SaveManager:SetLibrary(Library)
+SaveManager:IgnoreThemeSettings()
+SaveManager:SetIgnoreIndexes({
+    "MenuKeybind",
+    "KeybindMenuOpen",
+    "KeybindMenuVisibilityControl",
+    "ShowCustomCursor",
+    "AlwaysOnTop",
+    "NotificationSide",
+    "DPIDropdown",
+    "UICornerSlider",
+    "FlyToggleKeybind",
+    "StretchedToggleKeybind",
+})
+ThemeManager:SetFolder("NamelessConfigs")
+SaveManager:SetFolder("NamelessConfigs")
+ThemeManager:ApplyToTab(SettingsTab)
+SaveManager:BuildConfigSection(SettingsTab)
+SaveManager:LoadAutoloadConfig()
 
 Library:Notify({
     Title = "NamelessWare Ready",
-    Content = "Press RightControl or tap floating button to toggle.",
-    Duration = 3.5,
-    Type = "Success"
+    Description = "Press RightControl or tap floating button to toggle.",
+    Time = 3.5
 })
